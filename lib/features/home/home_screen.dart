@@ -60,7 +60,10 @@ class HomeScreen extends ConsumerWidget {
               Center(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(16, 64, 16, 16),
-                  child: ResponsiveCenter(maxWidth: 440, wideMaxWidth: 820, child: Column(
+                  child: ResponsiveCenter(
+                    maxWidth: 440,
+                    wideMaxWidth: 820,
+                    child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const _Hero(),
@@ -79,43 +82,55 @@ class HomeScreen extends ConsumerWidget {
                         LayoutBuilder(
                           builder: (context, c) {
                             final twoCols = c.maxWidth >= 640;
-                            final w = twoCols ? (c.maxWidth - 12) / 2 : c.maxWidth;
+                            final w = twoCols
+                                ? (c.maxWidth - 12) / 2
+                                : c.maxWidth;
                             return Wrap(
                               spacing: 12,
                               children: [
                                 for (final b in [
                                   _ModeButton(
-                          icon: Icons.smart_toy_rounded,
-                          title: 'Play vs Computer',
-                          subtitle: 'You against up to 3 bots',
-                          onTap: () => _open(context, ref, GameMode.vsComputer),
-                        ),
+                                    icon: Icons.smart_toy_rounded,
+                                    title: 'Play vs Computer',
+                                    subtitle: 'You against up to 3 bots',
+                                    onTap: () => _open(
+                                      context,
+                                      ref,
+                                      GameMode.vsComputer,
+                                    ),
+                                  ),
                                   _ModeButton(
-                          icon: Icons.groups_rounded,
-                          title: 'Local Multiplayer',
-                          subtitle: '2 - 4 players on one device',
-                          onTap: () =>
-                              _open(context, ref, GameMode.localMultiplayer),
-                        ),
+                                    icon: Icons.groups_rounded,
+                                    title: 'Local Multiplayer',
+                                    subtitle: '2 - 4 players on one device',
+                                    onTap: () => _open(
+                                      context,
+                                      ref,
+                                      GameMode.localMultiplayer,
+                                    ),
+                                  ),
                                   _ModeButton(
-                          icon: Icons.public_rounded,
-                          title: 'Play Online',
-                          subtitle: 'Quick match or private room with a code',
-                          onTap: () {
-                            _tap(ref);
-                            Navigator.of(context).push(
-                              AppRoute(
-                                builder: (_) => const OnlineLobbyScreen(),
-                              ),
-                            );
-                          },
-                        ),
+                                    icon: Icons.public_rounded,
+                                    title: 'Play Online',
+                                    subtitle: 'Quick match or private room with a code',
+                                    onTap: () {
+                                      _tap(ref);
+                                      Navigator.of(context).push(
+                                        AppRoute(
+                                          builder: (_) =>
+                                              const OnlineLobbyScreen(),
+                                        ),
+                                      );
+                                    },
+                                  ),
                                   _ModeButton(
-                          icon: Icons.school_rounded,
-                          title: 'Practice',
-                          subtitle: 'Relaxed rules, no exact roll needed',
-                          onTap: () => _open(context, ref, GameMode.practice),
-                        ),
+                                    icon: Icons.school_rounded,
+                                    title: 'Practice',
+                                    subtitle:
+                                        'Relaxed rules, no exact roll needed',
+                                    onTap: () =>
+                                        _open(context, ref, GameMode.practice),
+                                  ),
                                 ])
                                   SizedBox(width: w, child: b),
                               ],
@@ -145,15 +160,19 @@ class HomeScreen extends ConsumerWidget {
                 top: 8,
                 child: Row(
                   children: [
-                    _ProfileChip(
-                      avatar: profile?.avatar ?? '🙂',
-                      name: profile?.displayName ?? 'Guest',
-                      rating: profile?.stats.rating,
-                      onTap: () => Navigator.of(
-                        context,
-                      ).push(AppRoute(builder: (_) => const ProfileScreen())),
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: _ProfileChip(
+                          avatar: profile?.avatar ?? '🙂',
+                          name: profile?.displayName ?? 'Guest',
+                          rating: profile?.stats.rating,
+                          onTap: () => Navigator.of(context).push(
+                            AppRoute(builder: (_) => const ProfileScreen()),
+                          ),
+                        ),
+                      ),
                     ),
-                    const Spacer(),
                     _RoundIcon(
                       tooltip: 'Settings',
                       icon: Icons.settings_rounded,
@@ -429,18 +448,26 @@ class _ProfileChip extends StatelessWidget {
                 child: Text(avatar, style: const TextStyle(fontSize: 18)),
               ),
               const SizedBox(width: 8),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(name, style: theme.textTheme.labelLarge),
-                  if (rating != null)
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
                     Text(
-                      '$rating pts',
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: theme.hintColor,
-                      ),
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelLarge,
                     ),
-                ],
+                    if (rating != null)
+                      Text(
+                        '$rating pts',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: theme.hintColor,
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ],
           ),

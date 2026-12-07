@@ -157,6 +157,29 @@ class GameSetupScreen extends ConsumerWidget {
                     value: rules.maxConsecutiveSixes > 0,
                     onChanged: (v) => notifier.setRules(rules.copyWith(maxConsecutiveSixes: v ? 3 : 0)),
                   ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('Turn timer', style: TextStyle(fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            for (final secs in const [0, 15, 30, 60])
+                              ChoiceChip(
+                                label: Text(secs == 0 ? 'Off' : '${secs}s'),
+                                selected: rules.turnSeconds == secs,
+                                visualDensity: VisualDensity.compact,
+                                onSelected: (_) => notifier.setRules(rules.copyWith(turnSeconds: secs)),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
                   _RuleSwitch(
                     title: 'Need a six to start',
                     value: rules.needSixToStart,

@@ -7,8 +7,10 @@ class GameRulesConfig {
     this.needSixToStart = false,
     this.maxConsecutiveSixes = 3,
     this.diceSides = 6,
+    this.turnSeconds = 30,
   })  : assert(diceSides >= 2),
-        assert(maxConsecutiveSixes >= 0);
+        assert(maxConsecutiveSixes >= 0),
+        assert(turnSeconds >= 0);
 
   /// Must land exactly on 100. Overshooting means the token does not move.
   final bool exactRollToWin;
@@ -25,6 +27,10 @@ class GameRulesConfig {
   /// Sides on the dice.
   final int diceSides;
 
+  /// Seconds a human has to roll before the turn is rolled for them
+  /// (0 disables the countdown).
+  final int turnSeconds;
+
   static const GameRulesConfig classic = GameRulesConfig();
 
   GameRulesConfig copyWith({
@@ -33,6 +39,7 @@ class GameRulesConfig {
     bool? needSixToStart,
     int? maxConsecutiveSixes,
     int? diceSides,
+    int? turnSeconds,
   }) {
     return GameRulesConfig(
       exactRollToWin: exactRollToWin ?? this.exactRollToWin,
@@ -40,6 +47,7 @@ class GameRulesConfig {
       needSixToStart: needSixToStart ?? this.needSixToStart,
       maxConsecutiveSixes: maxConsecutiveSixes ?? this.maxConsecutiveSixes,
       diceSides: diceSides ?? this.diceSides,
+      turnSeconds: turnSeconds ?? this.turnSeconds,
     );
   }
 }

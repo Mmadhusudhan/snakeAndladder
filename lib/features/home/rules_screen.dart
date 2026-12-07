@@ -14,6 +14,7 @@ class RulesScreen extends StatelessWidget {
     ('🎲', 'Rolling', 'Tap the dice (or press Space / Enter on a keyboard) on your turn and move forward that many cells. The board zigzags: left to right, then right to left, all the way up.'),
     ('🪜', 'Ladders', 'Stop at the foot of a ladder and you climb to its top straight away.'),
     ('🐍', 'Snakes', 'Stop on a snake\'s head and it swallows you down to its tail.'),
+    ('⏰', 'Turn timer', 'Each turn has a countdown (30 seconds by default, adjustable or off in setup). When it runs out the dice are rolled for you.'),
     ('6️⃣', 'Sixes', 'A six gives you another turn. Three sixes in a row and your turn is forfeited (no move on the third six).'),
     ('🏁', 'Finishing', 'By default you need the exact number to land on 100; a bigger roll means you stay put. Practice mode relaxes this rule.'),
     ('🤖', 'Computer players', 'Easy bots are a bit unlucky and slow, Normal bots roll like you, Hard bots get lucky more often and play fast. This is shown in the setup screen, never hidden.'),

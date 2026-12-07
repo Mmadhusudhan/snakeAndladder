@@ -1,7 +1,6 @@
 import 'dart:math' as math;
-import 'dart:ui';
 
-import 'package:flutter/animation.dart';
+import 'package:flutter/painting.dart';
 
 import '../../../core/theme/board_theme.dart';
 
@@ -169,17 +168,9 @@ class SnakeRenderer {
 
     final body = snake.bodyColor;
     final belly = snake.bellyColor;
-    final outline = Color.lerp(body, const Color(0xFF000000), 0.45)!;
-    final band = Color.lerp(body, const Color(0xFF000000), 0.22)!;
-    final shine = Color.lerp(belly, const Color(0xFFFFFFFF), 0.4)!;
-
-    final outlinePaint = Paint()..color = outline;
-    final bodyPaint = Paint()..color = body;
-    final bandPaint = Paint()..color = band;
-    final shinePaint = Paint()..color = shine.withValues(alpha: 0.75);
-    final shadowPaint = Paint()
-      ..color = const Color(0x33000000)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3);
+    final outline = Color.lerp(body, const Color(0xFF000000), 0.5)!;
+    final dark = Color.lerp(body, const Color(0xFF000000), 0.28)!;
+    final light = Color.lerp(body, const Color(0xFFFFFFFF), 0.25)!;
 
     // Lunge envelope: strong at the start of a bite, fading by a third in.
     final lunge = bite == null ? 0.0 : (bite < 0.35 ? math.sin(math.pi * bite / 0.35) : 0.0);
@@ -188,27 +179,108 @@ class SnakeRenderer {
 
     double radiusAt(int i) {
       final t = i / (n - 1);
-      var r = lerpDouble(cellSize * 0.19, cellSize * 0.05, Curves.easeIn.transform(t))!;
+      // Thin neck, thick middle, slim tail — like a real snake.
+      final profile = math.sin(math.pi * (0.12 + 0.88 * t)).clamp(0.0, 1.0);
+      var r = cellSize * (0.07 + 0.13 * profile) * (1 - 0.55 * t * t);
       if (bite != null) {
-        // Swallow bulge travelling with the token.
         final d = t - bite;
         r *= 1 + 0.55 * math.exp(-(d * d) / 0.0025);
       }
       return r;
     }
 
-    for (var i = n - 1; i >= 0; i--) {
+    // Build a closed outline: left edge head->tail, right edge tail->head.
+    final left = <Offset>[];
+    final right = <Offset>[];
+    for (var i = 0; i < n; i++) {
+      final tan = i < n - 1 ? pts[i + 1] - pts[i] : pts[i] - pts[i - 1];
+      final len = tan.distance;
+      final nrm = len == 0 ? const Offset(0, 1) : Offset(-tan.dy / len, tan.dx / len);
       final r = radiusAt(i);
-      canvas.drawCircle(pts[i] + Offset(r * 0.25, r * 0.5), r + 1, shadowPaint);
+      left.add(pts[i] + nrm * r);
+      right.add(pts[i] - nrm * r);
+    }
+    final bodyPath = Path()..moveTo(left.first.dx, left.first.dy);
+    for (final p in left.skip(1)) {
+      bodyPath.lineTo(p.dx, p.dy);
+    }
+    for (final p in right.reversed) {
+      bodyPath.lineTo(p.dx, p.dy);
+    }
+    bodyPath.close();
+
+    // Shadow, outline, body gradient.
+    canvas.save();
+    canvas.translate(cellSize * 0.05, cellSize * 0.09);
+    canvas.drawPath(bodyPath, Paint()..color = const Color(0x44000000)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
+    canvas.restore();
+    canvas.drawPath(
+      bodyPath,
+      Paint()
+        ..color = outline
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3
+        ..strokeJoin = StrokeJoin.round,
+    );
+    final bounds = bodyPath.getBounds();
+    canvas.drawPath(
+      bodyPath,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [light, body, dark],
+          stops: const [0, 0.45, 1],
+        ).createShader(bounds),
+    );
+
+    // Belly stripe: a thinner band along the spine, lighter colour.
+    final bellyPath = Path();
+    for (var i = 0; i < n; i++) {
+      final tan = i < n - 1 ? pts[i + 1] - pts[i] : pts[i] - pts[i - 1];
+      final len = tan.distance;
+      final nrm = len == 0 ? const Offset(0, 1) : Offset(-tan.dy / len, tan.dx / len);
+      final r = radiusAt(i) * 0.42;
+      final p = pts[i] + nrm * (radiusAt(i) * 0.25);
+      if (i == 0) {
+        bellyPath.moveTo(p.dx + nrm.dx * r, p.dy + nrm.dy * r);
+      } else {
+        bellyPath.lineTo(p.dx + nrm.dx * r, p.dy + nrm.dy * r);
+      }
     }
     for (var i = n - 1; i >= 0; i--) {
-      canvas.drawCircle(pts[i], radiusAt(i) + 1.6, outlinePaint);
+      final tan = i < n - 1 ? pts[i + 1] - pts[i] : pts[i] - pts[i - 1];
+      final len = tan.distance;
+      final nrm = len == 0 ? const Offset(0, 1) : Offset(-tan.dy / len, tan.dx / len);
+      final r = radiusAt(i) * 0.42;
+      final p = pts[i] + nrm * (radiusAt(i) * 0.25);
+      bellyPath.lineTo(p.dx - nrm.dx * r, p.dy - nrm.dy * r);
     }
-    for (var i = n - 1; i >= 0; i--) {
+    bellyPath.close();
+    canvas.drawPath(bellyPath, Paint()..color = belly.withValues(alpha: 0.55));
+
+    // Scale pattern: little diamonds along the back, two rows, alternating.
+    final scalePaint = Paint()..color = dark.withValues(alpha: 0.55);
+    final scaleLight = Paint()..color = light.withValues(alpha: 0.35);
+    final step = math.max(2, (n / 28).round());
+    for (var i = step; i < n - step; i += step) {
+      final tan = pts[i + 1] - pts[i - 1];
+      final len = tan.distance;
+      if (len == 0) continue;
+      final dir = tan / len;
+      final nrm = Offset(-dir.dy, dir.dx);
       final r = radiusAt(i);
-      final isBand = (i ~/ 3).isOdd;
-      canvas.drawCircle(pts[i], r, isBand ? bandPaint : bodyPaint);
-      canvas.drawCircle(pts[i] + Offset(-r * 0.3, -r * 0.3), r * 0.42, shinePaint);
+      final size = r * 0.42;
+      for (final side in [-0.45, 0.45]) {
+        final c = pts[i] - nrm * (r * side) - nrm * (r * 0.1);
+        final diamond = Path()
+          ..moveTo(c.dx + dir.dx * size, c.dy + dir.dy * size)
+          ..lineTo(c.dx + nrm.dx * size * 0.6, c.dy + nrm.dy * size * 0.6)
+          ..lineTo(c.dx - dir.dx * size, c.dy - dir.dy * size)
+          ..lineTo(c.dx - nrm.dx * size * 0.6, c.dy - nrm.dy * size * 0.6)
+          ..close();
+        canvas.drawPath(diamond, (i ~/ step).isEven ? scalePaint : scaleLight);
+      }
     }
 
     _paintHead(canvas, snake, pts, cellSize, time, body, outline, lunge);
@@ -230,109 +302,113 @@ class SnakeRenderer {
     final bob = math.sin(time * 2 * math.pi * 2 + snake.seed) * cellSize * 0.03;
     final headPos = pts.first + facing * (cellSize * 0.16 * lunge);
     final headScale = 1 + 0.3 * lunge;
-
-    final headW = cellSize * 0.56 * headScale;
-    final headH = cellSize * 0.42 * headScale;
+    final w = cellSize * 0.58 * headScale; // snout length
+    final h = cellSize * 0.40 * headScale; // head width
+    final light = Color.lerp(body, const Color(0xFFFFFFFF), 0.3)!;
+    final dark = Color.lerp(body, const Color(0xFF000000), 0.25)!;
 
     canvas.save();
     canvas.translate(headPos.dx, headPos.dy);
     canvas.rotate(angle + bob * 0.4 - lunge * 0.15);
 
-    final headRect = Rect.fromCenter(
-      center: Offset(headW * 0.18, 0),
-      width: headW,
-      height: headH,
+    // Head shape: wide at the jaw, rounding to a blunt snout.
+    final head = Path()
+      ..moveTo(-w * 0.25, -h * 0.5)
+      ..cubicTo(w * 0.25, -h * 0.62, w * 0.75, -h * 0.4, w * 0.82, 0)
+      ..cubicTo(w * 0.75, h * 0.4, w * 0.25, h * 0.62, -w * 0.25, h * 0.5)
+      ..cubicTo(-w * 0.45, h * 0.3, -w * 0.45, -h * 0.3, -w * 0.25, -h * 0.5)
+      ..close();
+    canvas.drawPath(head, Paint()..color = outline..style = PaintingStyle.stroke..strokeWidth = 3..strokeJoin = StrokeJoin.round);
+    canvas.drawPath(
+      head,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [light, body, dark],
+        ).createShader(Rect.fromLTWH(-w * 0.45, -h * 0.62, w * 1.3, h * 1.24)),
     );
-    final headColor = Color.lerp(body, const Color(0xFFFFFFFF), 0.08)!;
-    canvas.drawOval(headRect.inflate(1.6), Paint()..color = outline);
-    canvas.drawOval(headRect, Paint()..color = headColor);
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset(headW * 0.1, -headH * 0.12),
-        width: headW * 0.6,
-        height: headH * 0.42,
-      ),
-      Paint()..color = const Color(0x33FFFFFF),
+    // Brow ridge highlight.
+    canvas.drawPath(
+      Path()
+        ..moveTo(-w * 0.1, -h * 0.42)
+        ..quadraticBezierTo(w * 0.35, -h * 0.5, w * 0.65, -h * 0.2),
+      Paint()..color = const Color(0x55FFFFFF)..style = PaintingStyle.stroke..strokeWidth = cellSize * 0.03..strokeCap = StrokeCap.round,
     );
 
-    // Mouth: idle open/close, or a wide bite.
+    // Mouth line, or a gaping jaw with fangs while biting.
     final idleOpen = (math.sin(time * 2 * math.pi * 1.5 + snake.seed * 2) + 1) / 2;
-    final mouthOpen = math.max(idleOpen * 0.5, lunge);
     if (lunge > 0.05) {
-      // Gaping jaw: a dark wedge with two fangs.
       final jaw = Path()
-        ..moveTo(headW * 0.3, 0)
-        ..lineTo(headW * 0.7, -headH * 0.42 * lunge)
-        ..lineTo(headW * 0.7, headH * 0.42 * lunge)
+        ..moveTo(w * 0.3, 0)
+        ..lineTo(w * 0.78, -h * 0.42 * lunge)
+        ..lineTo(w * 0.78, h * 0.42 * lunge)
         ..close();
       canvas.drawPath(jaw, Paint()..color = const Color(0xFF5A0F1C));
       final fang = Paint()..color = const Color(0xFFFFFFFF);
       for (final sign in const [-1.0, 1.0]) {
-        final tip = Path()
-          ..moveTo(headW * 0.58, sign * headH * 0.34 * lunge)
-          ..lineTo(headW * 0.64, sign * headH * 0.12 * lunge)
-          ..lineTo(headW * 0.68, sign * headH * 0.36 * lunge)
-          ..close();
-        canvas.drawPath(tip, fang);
+        canvas.drawPath(
+          Path()
+            ..moveTo(w * 0.62, sign * h * 0.34 * lunge)
+            ..lineTo(w * 0.68, sign * h * 0.12 * lunge)
+            ..lineTo(w * 0.72, sign * h * 0.36 * lunge)
+            ..close(),
+          fang,
+        );
       }
     } else {
-      final mouthPaint = Paint()
-        ..color = const Color(0xFF7A1F2B)
-        ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.round
-        ..strokeWidth = cellSize * (0.03 + 0.05 * mouthOpen);
-      canvas.drawLine(Offset(headW * 0.36, 0), Offset(headW * 0.64, 0), mouthPaint);
+      canvas.drawPath(
+        Path()
+          ..moveTo(w * 0.35, h * 0.12)
+          ..quadraticBezierTo(w * 0.6, h * (0.2 + 0.08 * idleOpen), w * 0.78, h * 0.05),
+        Paint()..color = outline..style = PaintingStyle.stroke..strokeWidth = cellSize * 0.025..strokeCap = StrokeCap.round,
+      );
+    }
+    // Nostrils.
+    for (final sign in const [-1.0, 1.0]) {
+      canvas.drawCircle(Offset(w * 0.66, sign * h * 0.14), cellSize * 0.016, Paint()..color = outline);
     }
 
     // Tongue flicks in and out (hidden while biting).
     if (lunge < 0.3) {
       final flick = (math.sin(time * 2 * math.pi * 3 + snake.seed) + 1) / 2;
-      final tongueLen = cellSize * (0.12 + 0.22 * flick);
+      final tongueLen = cellSize * (0.1 + 0.22 * flick);
       final tonguePaint = Paint()
         ..color = const Color(0xFFE53950)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = cellSize * 0.035
+        ..strokeWidth = cellSize * 0.03
         ..strokeCap = StrokeCap.round;
-      final tongueBase = Offset(headW * 0.66, 0);
-      final tongueTip = tongueBase + Offset(tongueLen, 0);
-      canvas.drawLine(tongueBase, tongueTip, tonguePaint);
-      canvas.drawLine(tongueTip, tongueTip + Offset(cellSize * 0.07, -cellSize * 0.06), tonguePaint);
-      canvas.drawLine(tongueTip, tongueTip + Offset(cellSize * 0.07, cellSize * 0.06), tonguePaint);
+      final base = Offset(w * 0.8, 0);
+      final tip = base + Offset(tongueLen, 0);
+      canvas.drawLine(base, tip, tonguePaint);
+      canvas.drawLine(tip, tip + Offset(cellSize * 0.07, -cellSize * 0.06), tonguePaint);
+      canvas.drawLine(tip, tip + Offset(cellSize * 0.07, cellSize * 0.06), tonguePaint);
     }
 
-    // Eyes with blinking; narrowed and red-rimmed during a bite.
+    // Eyes: almond shaped with a slit pupil; blink now and then; angry brow when biting.
     final blink = ((time * 4 + snake.seed * 0.37) % 1.0) > 0.92 && lunge < 0.1;
-    final eyeOffsetX = headW * 0.28;
-    final eyeOffsetY = headH * 0.3;
-    final eyeR = cellSize * 0.075 * (1 + 0.2 * lunge);
-    final whitePaint = Paint()..color = Color.lerp(const Color(0xFFFFFFFF), const Color(0xFFFFB3A7), lunge)!;
-    final pupilPaint = Paint()..color = const Color(0xFF1B1B1B);
+    final eyeX = w * 0.3;
+    final eyeY = h * 0.3;
+    final eyeR = cellSize * 0.07 * (1 + 0.2 * lunge);
     for (final sign in const [-1.0, 1.0]) {
-      final center = Offset(eyeOffsetX, eyeOffsetY * sign);
+      final c = Offset(eyeX, eyeY * sign);
       if (blink) {
-        canvas.drawLine(
-          center + Offset(-eyeR, 0),
-          center + Offset(eyeR, 0),
-          Paint()
-            ..color = outline
-            ..strokeWidth = 2
-            ..strokeCap = StrokeCap.round,
-        );
+        canvas.drawLine(c + Offset(-eyeR, 0), c + Offset(eyeR, 0), Paint()..color = outline..strokeWidth = 2..strokeCap = StrokeCap.round);
         continue;
       }
-      canvas.drawCircle(center, eyeR + 1, Paint()..color = outline);
-      canvas.drawCircle(center, eyeR, whitePaint);
-      canvas.drawCircle(center + Offset(eyeR * 0.35, 0), eyeR * (0.55 - 0.2 * lunge), pupilPaint);
-      canvas.drawCircle(center + Offset(eyeR * 0.15, -eyeR * 0.3), eyeR * 0.2, whitePaint);
+      final eye = Rect.fromCenter(center: c, width: eyeR * 2.2, height: eyeR * 1.7);
+      canvas.drawOval(eye.inflate(1.2), Paint()..color = outline);
+      canvas.drawOval(eye, Paint()..color = Color.lerp(const Color(0xFFFFF4C2), const Color(0xFFFFB3A7), lunge)!);
+      canvas.drawOval(
+        Rect.fromCenter(center: c + Offset(eyeR * 0.3, 0), width: eyeR * (0.55 - 0.15 * lunge), height: eyeR * 1.4),
+        Paint()..color = const Color(0xFF1B1B1B),
+      );
+      canvas.drawCircle(c + Offset(eyeR * 0.05, -eyeR * 0.4), eyeR * 0.22, Paint()..color = const Color(0xFFFFFFFF));
       if (lunge > 0.2) {
-        // Angry brow.
         canvas.drawLine(
-          center + Offset(-eyeR * 1.1, sign * -eyeR * 1.2),
-          center + Offset(eyeR * 1.1, sign * -eyeR * 0.5),
-          Paint()
-            ..color = outline
-            ..strokeWidth = 2.5
-            ..strokeCap = StrokeCap.round,
+          c + Offset(-eyeR * 1.1, sign * -eyeR * 1.2),
+          c + Offset(eyeR * 1.1, sign * -eyeR * 0.5),
+          Paint()..color = outline..strokeWidth = 2.5..strokeCap = StrokeCap.round,
         );
       }
     }

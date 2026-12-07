@@ -33,6 +33,8 @@ class GameAudioMapper {
         case GameEventType.blocked:
         case GameEventType.forfeit:
           out.add(Sfx.blocked);
+        case GameEventType.timeout:
+          out.add(Sfx.turn);
         default:
           break;
       }
@@ -62,6 +64,8 @@ String? announcementFor(GameState? prev, GameState next) {
         return 'A six! $name rolls again.';
       case GameEventType.won:
         return '$name wins! Congratulations!';
+      case GameEventType.timeout:
+        return "Time's up! Rolling for $name.";
       default:
         break;
     }

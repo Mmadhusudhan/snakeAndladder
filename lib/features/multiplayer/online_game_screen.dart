@@ -13,6 +13,7 @@ import '../game/components/game_audio_bridge.dart';
 import '../game/components/player_panel.dart';
 import '../game/components/roll_button.dart';
 import '../game/components/turn_banner.dart';
+import '../game/components/turn_countdown.dart';
 import '../game/models/board_config.dart';
 import '../game/models/game_state.dart';
 import '../game/screens/game_result_screen.dart';
@@ -140,7 +141,11 @@ class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen> {
           ),
           CheerButton(enabled: view.mySeat != null, onSend: _controller.cheer),
           const SizedBox(width: Gap.sm),
-          _Countdown(seconds: view.secondsLeft, active: room.isPlaying),
+          TurnCountdown(
+            compact: true,
+            deadline: room.isPlaying && room.state != null ? DateTime.fromMillisecondsSinceEpoch(room.state!.turnDeadlineMs) : null,
+            totalSeconds: 30,
+          ),
         ],
       ),
     );
@@ -224,31 +229,3 @@ class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen> {
   BoardConfig get _controllerBoard => _controller.board;
 }
 
-class _Countdown extends StatelessWidget {
-  const _Countdown({required this.seconds, required this.active});
-
-  final int seconds;
-  final bool active;
-
-  @override
-  Widget build(BuildContext context) {
-    final urgent = seconds <= 5;
-    return Container(
-      margin: const EdgeInsets.only(right: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        color: (urgent ? AppColors.sunset : context.accent).withValues(alpha: active ? 0.2 : 0.08),
-        border: Border.all(color: urgent ? AppColors.sunset : context.accent),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.timer_rounded, size: 16, color: urgent ? AppColors.sunset : context.accent),
-          const SizedBox(width: 4),
-          Text(active ? '${seconds}s' : '—', style: TextStyle(fontWeight: FontWeight.w800, color: urgent ? AppColors.sunset : context.accent)),
-        ],
-      ),
-    );
-  }
-}

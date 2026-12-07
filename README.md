@@ -158,6 +158,15 @@ waiting ──roll──▶ rolling ──▶ moving ──┬──▶ climbing
   are stripped before they are spoken.
 - A compact *recent moves* strip fills the space between the board and the
   controls on tall phones.
+- Every game has a **turn countdown** (`GameRulesConfig.turnSeconds`,
+  Off/15/30/60 in setup): a ring next to the dice counts down for the human
+  whose turn it is, turns red in the last five seconds, and when it reaches
+  zero the engine rolls for them (a `timeout` event the announcer calls out).
+  Online games keep the server's 30-second clock and show it in the same
+  widget.
+- Snakes are drawn as one smooth tapered body (thin neck, thick middle, slim
+  tail) with a gradient, belly stripe, two rows of scale diamonds and a
+  sculpted head with almond eyes, slit pupils, nostrils and a tongue.
 
 ### Sound, music & settings (Phase 7)
 
@@ -224,6 +233,7 @@ it is.
 | Six grants another turn | on |
 | Three sixes in a row forfeit the turn | on (3) |
 | Need a six to leave the start | off |
+| Turn countdown (seconds; 0 = off). When it ends the dice are rolled for the player | 30 |
 | Dice sides | 6 |
 
 Board layout lives in `BoardConfig` (classic 10 snakes / 9 ladders) and is

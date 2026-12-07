@@ -182,7 +182,7 @@ class OnlineGameController extends Notifier<OnlineGameView> {
         for (final s in room.seats)
           Player(id: s.uid, name: s.name, avatar: s.avatar, colorIndex: s.colorIndex, forfeited: s.forfeited),
       ],
-      rulesConfig: room.rules,
+      rulesConfig: room.rules.copyWith(turnSeconds: 0),
       dice: dice,
       autoPlayComputer: false,
     );

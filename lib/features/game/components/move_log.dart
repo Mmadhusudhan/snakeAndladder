@@ -23,6 +23,7 @@ class MoveLog extends StatelessWidget {
         GameEventType.landed => Icons.flag_rounded,
         GameEventType.extraTurn => Icons.replay_rounded,
         GameEventType.forfeit => Icons.do_not_disturb_on_rounded,
+        GameEventType.timeout => Icons.timer_off_rounded,
         GameEventType.won => Icons.emoji_events_rounded,
       };
 

@@ -36,6 +36,9 @@ enum GameEventType {
   landed,
   extraTurn,
   forfeit,
+
+  /// The countdown ran out; the dice were rolled for the player.
+  timeout,
   won,
 }
 
@@ -118,6 +121,7 @@ class GameState {
     this.transitionFrom,
     this.transitionTo,
     this.isPaused = false,
+    this.turnDeadline,
   })  : stats = stats ?? List.filled(players.length, const PlayerStats()),
         startedAt = startedAt ?? DateTime.now();
 
@@ -152,6 +156,9 @@ class GameState {
   final int? transitionTo;
 
   final bool isPaused;
+
+  /// When the current human's countdown ends (null = no countdown).
+  final DateTime? turnDeadline;
 
   Player get currentPlayer => players[currentPlayerIndex];
   Player? get winner => winnerIndex == null ? null : players[winnerIndex!];
@@ -198,6 +205,8 @@ class GameState {
     int? transitionTo,
     bool clearTransition = false,
     bool? isPaused,
+    DateTime? turnDeadline,
+    bool clearDeadline = false,
   }) {
     return GameState(
       players: players ?? this.players,
@@ -216,6 +225,7 @@ class GameState {
           clearTransition ? null : (transitionFrom ?? this.transitionFrom),
       transitionTo: clearTransition ? null : (transitionTo ?? this.transitionTo),
       isPaused: isPaused ?? this.isPaused,
+      turnDeadline: clearDeadline ? null : (turnDeadline ?? this.turnDeadline),
     );
   }
 }

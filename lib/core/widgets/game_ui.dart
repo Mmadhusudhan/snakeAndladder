@@ -183,28 +183,11 @@ class GlassButton extends StatelessWidget {
               ]
             : null,
       ),
-      child: Stack(
-        children: [
-          // Glossy top highlight.
-          Positioned(
-            left: 10,
-            right: 10,
-            top: 4,
-            height: 12,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                gradient: LinearGradient(colors: [Colors.white.withValues(alpha: primary ? 0.45 : 0.6), Colors.white.withValues(alpha: 0)], begin: Alignment.topCenter, end: Alignment.bottomCenter),
-              ),
-            ),
-          ),
-          Center(
-            child: DefaultTextStyle.merge(
-              style: textStyle,
-              child: IconTheme.merge(data: IconThemeData(color: fg, size: 22), child: child),
-            ),
-          ),
-        ],
+      child: Center(
+        child: DefaultTextStyle.merge(
+          style: textStyle,
+          child: IconTheme.merge(data: IconThemeData(color: fg, size: 22), child: child),
+        ),
       ),
     );
     final body = Opacity(opacity: enabled ? 1 : 0.55, child: ClipRRect(borderRadius: r, child: primary ? pill : BackdropFilter(filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10), child: pill)));

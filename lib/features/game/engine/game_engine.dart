@@ -107,6 +107,7 @@ class GameEngine {
 
   /// Incremented on reset/dispose so in-flight turns stop cleanly.
   int _generation = 0;
+  Timer? _turnTimer;
   bool _disposed = false;
   bool _started = false;
 
@@ -119,6 +120,35 @@ class GameEngine {
     if (_started || _disposed) return;
     _started = true;
     _scheduleComputerTurn(_generation);
+    _armTurnTimer();
+  }
+
+  /// Starts the countdown for a waiting human (no-op for bots / disabled).
+  void _armTurnTimer() {
+    _turnTimer?.cancel();
+    _turnTimer = null;
+    final seconds = rules.config.turnSeconds;
+    if (_disposed || !_started || seconds <= 0) return;
+    if (_state.phase != GamePhase.waiting || _state.isPaused || _state.currentPlayer.isComputer) {
+      if (_state.turnDeadline != null) _emit(_state.copyWith(clearDeadline: true));
+      return;
+    }
+    final gen = _generation;
+    final turn = _state.turnNumber;
+    _emit(_state.copyWith(turnDeadline: DateTime.now().add(Duration(seconds: seconds))));
+    _turnTimer = Timer(Duration(seconds: seconds), () {
+      if (_disposed || gen != _generation || _state.isPaused) return;
+      if (_state.phase != GamePhase.waiting || _state.turnNumber != turn) return;
+      final p = _state.currentPlayer;
+      _emit(_state.copyWith(
+        events: _append(GameEvent(
+          type: GameEventType.timeout,
+          playerIndex: _state.currentPlayerIndex,
+          message: "⏰ Time's up! Rolling for ${p.name}",
+        )),
+      ));
+      unawaited(rollDice());
+    });
   }
 
   /// Rolls for the current player and plays out the whole turn.
@@ -134,11 +164,13 @@ class GameEngine {
 
     // Lock immediately (synchronously) so a double tap cannot roll twice.
     // The value is decided now so the dice animation can land on it.
+    _turnTimer?.cancel();
     final roll = _rollFor(player);
     _emit(_state.copyWith(
       phase: GamePhase.rolling,
       clearLastRoll: true,
       pendingRoll: roll,
+      clearDeadline: true,
     ));
     if (!await _wait(timings.roll, gen)) return false;
 
@@ -301,13 +333,15 @@ class GameEngine {
   /// Pauses computer auto-play and refuses human rolls until [resume].
   void pause() {
     if (_disposed || _state.isPaused) return;
-    _emit(_state.copyWith(isPaused: true));
+    _turnTimer?.cancel();
+    _emit(_state.copyWith(isPaused: true, clearDeadline: true));
   }
 
   void resume() {
     if (_disposed || !_state.isPaused) return;
     _emit(_state.copyWith(isPaused: false));
     _scheduleComputerTurn(_generation);
+    _armTurnTimer();
   }
 
   /// Jumps to a known position without animation (online sync / reconnect).
@@ -350,6 +384,7 @@ class GameEngine {
       events: _state.events,
     ));
     _scheduleComputerTurn(_generation);
+    _armTurnTimer();
   }
 
   /// Marks a player as having left. If it was their turn, play passes on.
@@ -387,14 +422,17 @@ class GameEngine {
   void reset() {
     if (_disposed) return;
     _generation++;
+    _turnTimer?.cancel();
     _emit(GameState(players: _initialPlayers));
     _scheduleComputerTurn(_generation);
+    _armTurnTimer();
   }
 
   void dispose() {
     if (_disposed) return;
     _disposed = true;
     _generation++;
+    _turnTimer?.cancel();
     _controller.close();
   }
 
@@ -425,6 +463,7 @@ class GameEngine {
       ));
     }
     _scheduleComputerTurn(gen);
+    _armTurnTimer();
   }
 
   void _scheduleComputerTurn(int gen) {

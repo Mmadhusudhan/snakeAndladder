@@ -13,6 +13,7 @@ import '../components/move_log.dart';
 import '../components/game_audio_bridge.dart';
 import '../components/player_panel.dart';
 import '../components/roll_button.dart';
+import '../components/turn_countdown.dart';
 import '../components/turn_banner.dart';
 import '../models/game_state.dart';
 import 'game_result_screen.dart';
@@ -216,14 +217,28 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        DiceWidget(
-          size: size,
-          value: state.lastRoll,
-          targetValue: state.pendingRoll,
-          isRolling: state.phase == GamePhase.rolling,
-          rollDuration: controller.timings.roll,
-          enabled: enabled,
-          onTap: _roll,
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            DiceWidget(
+              size: size,
+              value: state.lastRoll,
+              targetValue: state.pendingRoll,
+              isRolling: state.phase == GamePhase.rolling,
+              rollDuration: controller.timings.roll,
+              enabled: enabled,
+              onTap: _roll,
+            ),
+            if (ref.read(gameSetupProvider).rules.turnSeconds > 0) ...[
+              const SizedBox(width: 6),
+              TurnCountdown(
+                deadline: state.turnDeadline,
+                totalSeconds: ref.read(gameSetupProvider).rules.turnSeconds,
+                size: size * 0.55,
+              ),
+            ],
+          ],
         ),
         const SizedBox(height: 6),
         RollButton(enabled: enabled, onPressed: _roll),
