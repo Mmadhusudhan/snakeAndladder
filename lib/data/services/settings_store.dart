@@ -29,6 +29,8 @@ class PrefsSettingsStore implements SettingsStore {
       final v = e.value;
       if (v is bool) {
         await prefs.setBool('$_prefix${e.key}', v);
+      } else if (v is List<String>) {
+        await prefs.setStringList('$_prefix${e.key}', v);
       } else {
         await prefs.setString('$_prefix${e.key}', '$v');
       }

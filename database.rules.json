@@ -11,6 +11,12 @@
             ".write": "auth != null && auth.uid == $uid",
             ".validate": "newData.isBoolean() || newData.isNumber()"
           }
+        },
+        "cheers": {
+          "$cheerId": {
+            ".write": "auth != null && !data.exists() && newData.child('text').isString() && newData.child('text').val().length <= 40 && newData.child('seat').isNumber() && newData.child('at').isNumber()",
+            ".validate": "newData.hasChildren(['seat','name','avatar','colorIndex','text','at'])"
+          }
         }
       }
     },

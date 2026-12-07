@@ -1,6 +1,7 @@
 import 'package:firebase_database/firebase_database.dart';
 
 import '../../features/game/models/game_rules_config.dart';
+import '../models/cheer_message.dart';
 import '../models/online_room.dart';
 import 'api_client.dart';
 
@@ -26,6 +27,12 @@ abstract class RoomService {
 
   /// Best-effort presence flag; offline implementations may ignore it.
   Future<void> setPresence(String roomId, String uid, bool online) async {}
+
+  /// Sends a quick cheer to everyone in the room.
+  Future<void> sendCheer(String roomId, Cheer cheer);
+
+  /// Cheers as they arrive (latest only, newest first is not needed).
+  Stream<Cheer> watchCheers(String roomId);
 
   /// Human-readable note shown in the lobby (e.g. "offline simulation").
   String? get modeNote => null;
@@ -97,6 +104,22 @@ class ApiRoomService implements RoomService {
   @override
   Stream<String?> watchMyRoomId(String uid) =>
       _db.ref('users_rooms/$uid').onValue.map((e) => e.snapshot.value as String?);
+
+  @override
+  Future<void> sendCheer(String roomId, Cheer cheer) async {
+    await _db.ref('rooms/$roomId/cheers').push().set(cheer.toMap());
+  }
+
+  @override
+  Stream<Cheer> watchCheers(String roomId) {
+    final since = DateTime.now().millisecondsSinceEpoch - 5000;
+    return _db
+        .ref('rooms/$roomId/cheers')
+        .orderByChild('at')
+        .startAt(since)
+        .onChildAdded
+        .map((e) => Cheer.fromMap(e.snapshot.key ?? '', asStringMap(e.snapshot.value)));
+  }
 
   @override
   Future<void> setPresence(String roomId, String uid, bool online) async {

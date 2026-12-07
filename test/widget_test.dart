@@ -7,6 +7,7 @@ import 'package:snakes_ladders/data/repositories/profile_repository.dart';
 import 'package:snakes_ladders/data/services/auth_service.dart';
 import 'package:snakes_ladders/data/services/firebase_bootstrap.dart';
 import 'package:snakes_ladders/core/services/audio_service.dart';
+import 'package:snakes_ladders/core/services/voice_service.dart';
 import 'package:snakes_ladders/data/models/app_settings.dart';
 import 'package:snakes_ladders/data/services/settings_store.dart';
 import 'package:snakes_ladders/providers/app_providers.dart';
@@ -25,6 +26,7 @@ Widget offlineApp() => ProviderScope(
         ),
         profileRepositoryProvider.overrideWithValue(InMemoryProfileRepository()),
         audioServiceProvider.overrideWithValue(SilentAudioService()),
+        voiceServiceProvider.overrideWithValue(SilentVoiceService()),
         settingsStoreProvider.overrideWithValue(InMemorySettingsStore(const AppSettings(onboardingDone: true))),
       ],
       child: const SnakesLaddersApp(),

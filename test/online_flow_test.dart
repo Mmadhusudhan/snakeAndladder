@@ -15,6 +15,7 @@ import 'package:snakes_ladders/features/multiplayer/online_game_screen.dart';
 import 'package:snakes_ladders/features/multiplayer/online_lobby_screen.dart';
 import 'package:snakes_ladders/features/multiplayer/room_screen.dart';
 import 'package:snakes_ladders/core/services/audio_service.dart';
+import 'package:snakes_ladders/core/services/voice_service.dart';
 import 'package:snakes_ladders/data/models/app_settings.dart';
 import 'package:snakes_ladders/data/services/settings_store.dart';
 import 'package:snakes_ladders/providers/app_providers.dart';
@@ -38,6 +39,7 @@ void main() {
         ),
         profileRepositoryProvider.overrideWithValue(InMemoryProfileRepository()),
         audioServiceProvider.overrideWithValue(SilentAudioService()),
+        voiceServiceProvider.overrideWithValue(SilentVoiceService()),
         settingsStoreProvider.overrideWithValue(InMemorySettingsStore(const AppSettings(onboardingDone: true))),
         roomServiceProvider.overrideWithValue(sim),
       ],

@@ -3,6 +3,7 @@ import 'dart:math';
 
 import '../../features/game/engine/game_rules.dart';
 import '../../features/game/models/game_rules_config.dart';
+import '../models/cheer_message.dart';
 import '../models/online_room.dart';
 import 'room_service.dart';
 
@@ -36,6 +37,8 @@ class LocalRoomService implements RoomService {
   final Map<String, String> _codes = {};
   final Map<String, String?> _userRooms = {};
   final _roomChanges = StreamController<String>.broadcast();
+  final _cheers = StreamController<(String, Cheer)>.broadcast();
+  int _cheerSeq = 0;
   final _userRoomChanges = StreamController<String>.broadcast();
   final List<Timer> _timers = [];
   bool _queued = false;
@@ -319,6 +322,36 @@ class LocalRoomService implements RoomService {
   @override
   Future<void> setPresence(String roomId, String uid, bool online) async {}
 
+  @override
+  Future<void> sendCheer(String roomId, Cheer cheer) async {
+    _cheers.add((roomId, cheer));
+    if (!simulateOpponents) return;
+    // A bot answers back a moment later.
+    final room = _rooms[roomId];
+    if (room == null) return;
+    final bots = room.seats.where((s) => s.uid.startsWith('bot_')).toList();
+    if (bots.isEmpty) return;
+    final bot = bots[_rng.nextInt(bots.length)];
+    _later(botDelay, () {
+      const replies = ['Good luck! 🍀', 'Well played! 👏', "Let's go! 🚀", 'Catch me if you can! 🏃', 'So close! 😬'];
+      _cheers.add((
+        roomId,
+        Cheer(
+          id: 'bot-${_cheerSeq++}',
+          playerIndex: bot.seat,
+          playerName: bot.name,
+          avatar: bot.avatar,
+          colorIndex: bot.colorIndex,
+          text: replies[_rng.nextInt(replies.length)],
+          sentAt: _now(),
+        ),
+      ));
+    });
+  }
+
+  @override
+  Stream<Cheer> watchCheers(String roomId) => _cheers.stream.where((e) => e.$1 == roomId).map((e) => e.$2);
+
   // --- simulated opponents -------------------------------------------------
 
   void _botJoin(String roomId) {
@@ -351,5 +384,6 @@ class LocalRoomService implements RoomService {
     }
     _roomChanges.close();
     _userRoomChanges.close();
+    _cheers.close();
   }
 }

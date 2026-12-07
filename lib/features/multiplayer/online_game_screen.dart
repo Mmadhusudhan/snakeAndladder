@@ -5,7 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_colors.dart';
 import '../../providers/online_providers.dart';
 import '../game/board/board_widget.dart';
+import '../../core/spacing.dart';
+import '../game/components/cheer_bar.dart';
 import '../game/components/dice_widget.dart';
+import '../game/components/move_log.dart';
 import '../game/components/game_audio_bridge.dart';
 import '../game/components/player_panel.dart';
 import '../game/components/roll_button.dart';
@@ -106,6 +109,7 @@ class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen> {
                           },
                         ),
                         Positioned(left: 0, right: 0, top: 56, child: TurnBanner(state: game)),
+                        CheerBubble(cheer: view.lastCheer),
                       ],
                     ),
             ),
@@ -134,6 +138,8 @@ class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen> {
               ],
             ),
           ),
+          CheerButton(enabled: view.mySeat != null, onSend: _controller.cheer),
+          const SizedBox(width: Gap.sm),
           _Countdown(seconds: view.secondsLeft, active: room.isPlaying),
         ],
       ),
@@ -162,16 +168,16 @@ class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen> {
 
   Widget _tall(BoxConstraints c, OnlineGameView view, GameState game) {
     const topBar = 56.0;
-    const panelMin = 190.0;
-    final boardSize = (c.maxWidth - 24).clamp(200.0, c.maxHeight - topBar - panelMin);
+    const panelMin = 170.0;
+    final boardSize = (c.maxWidth - 2 * Gap.lg).clamp(200.0, c.maxHeight - topBar - panelMin);
     return Column(
       children: [
         _topBar(view),
-        Expanded(
-          child: Center(child: BoardWidget(size: boardSize, board: _controllerBoard, state: game, timings: _controller.timings)),
-        ),
+        const SizedBox(height: Gap.xs),
+        BoardWidget(size: boardSize, board: _controllerBoard, state: game, timings: _controller.timings),
+        Expanded(child: MoveLog(state: game)),
         Padding(
-          padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+          padding: const EdgeInsets.fromLTRB(Gap.lg, Gap.sm, Gap.lg, Gap.md),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

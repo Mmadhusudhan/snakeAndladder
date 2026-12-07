@@ -59,7 +59,7 @@ class HomeScreen extends ConsumerWidget {
             children: [
               Center(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(24, 72, 24, 24),
+                  padding: const EdgeInsets.fromLTRB(16, 64, 16, 16),
                   child: ResponsiveCenter(maxWidth: 440, wideMaxWidth: 820, child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -73,9 +73,9 @@ class HomeScreen extends ConsumerWidget {
                             letterSpacing: 2,
                           ),
                         ),
-                        const SizedBox(height: 18),
+                        const SizedBox(height: 14),
                         const ThemeSwitcher(),
-                        const SizedBox(height: 22),
+                        const SizedBox(height: 16),
                         LayoutBuilder(
                           builder: (context, c) {
                             final twoCols = c.maxWidth >= 640;
@@ -476,7 +476,7 @@ class _ModeButtonState extends State<_ModeButton> {
     final board = context.boardTheme;
     final isDark = theme.brightness == Brightness.dark;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: 10),
       child: GestureDetector(
         onTapDown: (_) => setState(() => _down = true),
         onTapUp: (_) => setState(() => _down = false),

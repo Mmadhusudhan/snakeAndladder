@@ -10,6 +10,7 @@ import 'package:snakes_ladders/features/home/home_screen.dart';
 import 'package:snakes_ladders/features/leaderboard/leaderboard_screen.dart';
 import 'package:snakes_ladders/features/profile/profile_screen.dart';
 import 'package:snakes_ladders/core/services/audio_service.dart';
+import 'package:snakes_ladders/core/services/voice_service.dart';
 import 'package:snakes_ladders/data/models/app_settings.dart';
 import 'package:snakes_ladders/data/services/settings_store.dart';
 import 'package:snakes_ladders/providers/app_providers.dart';
@@ -32,6 +33,7 @@ void main() {
         authServiceProvider.overrideWithValue(auth),
         profileRepositoryProvider.overrideWithValue(repo),
         audioServiceProvider.overrideWithValue(SilentAudioService()),
+        voiceServiceProvider.overrideWithValue(SilentVoiceService()),
         settingsStoreProvider.overrideWithValue(InMemorySettingsStore(const AppSettings(onboardingDone: true))),
       ],
       child: const SnakesLaddersApp(),

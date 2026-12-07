@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snakes_ladders/app.dart';
 import 'package:snakes_ladders/core/services/audio_service.dart';
+import 'package:snakes_ladders/core/services/voice_service.dart';
 import 'package:snakes_ladders/data/models/app_settings.dart';
 import 'package:snakes_ladders/data/models/app_user.dart';
 import 'package:snakes_ladders/data/repositories/profile_repository.dart';
@@ -67,6 +68,7 @@ void main() {
       final c = ProviderContainer(overrides: [
         settingsStoreProvider.overrideWithValue(store),
         audioServiceProvider.overrideWithValue(audio),
+            voiceServiceProvider.overrideWithValue(SilentVoiceService()),
       ]);
       addTearDown(c.dispose);
       expect(c.read(settingsProvider).loaded, isFalse);
@@ -108,6 +110,7 @@ void main() {
             ),
             profileRepositoryProvider.overrideWithValue(InMemoryProfileRepository()),
             audioServiceProvider.overrideWithValue(audio),
+            voiceServiceProvider.overrideWithValue(SilentVoiceService()),
             settingsStoreProvider.overrideWithValue(InMemorySettingsStore(AppSettings(onboardingDone: onboardingDone))),
           ],
           child: const SnakesLaddersApp(),
@@ -158,6 +161,8 @@ void main() {
       final materialApp = tester.widget<MaterialApp>(find.byType(MaterialApp));
       expect(materialApp.themeMode, ThemeMode.light);
 
+      await tester.scrollUntilVisible(find.text('How to play'), 200, scrollable: find.byType(Scrollable).first);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('How to play'));
       await tester.pumpAndSettle();
       expect(find.byType(RulesScreen), findsOneWidget);

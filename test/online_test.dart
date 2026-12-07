@@ -13,6 +13,7 @@ import 'package:snakes_ladders/features/game/engine/game_engine.dart';
 import 'package:snakes_ladders/features/game/models/game_state.dart';
 import 'package:snakes_ladders/features/game/models/player.dart';
 import 'package:snakes_ladders/core/services/audio_service.dart';
+import 'package:snakes_ladders/core/services/voice_service.dart';
 import 'package:snakes_ladders/providers/app_providers.dart';
 import 'package:snakes_ladders/providers/settings_providers.dart';
 import 'package:snakes_ladders/providers/online_providers.dart';
@@ -164,6 +165,7 @@ void main() {
         profileRepositoryProvider.overrideWithValue(InMemoryProfileRepository()),
         roomServiceProvider.overrideWithValue(sim),
         audioServiceProvider.overrideWithValue(SilentAudioService()),
+        voiceServiceProvider.overrideWithValue(SilentVoiceService()),
       ]);
       addTearDown(container.dispose);
       final sub = container.listen(onlineGameProvider(r.id), (_, _) {});

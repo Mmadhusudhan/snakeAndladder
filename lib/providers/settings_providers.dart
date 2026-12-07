@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/services/audio_service.dart';
 import '../core/services/haptics_service.dart';
+import '../core/services/voice_service.dart';
+import '../data/models/cheer_message.dart';
 import '../data/models/app_settings.dart';
 import '../data/services/settings_store.dart';
 
@@ -15,6 +17,12 @@ final audioServiceProvider = Provider<AudioService>((ref) {
 });
 
 final hapticsProvider = Provider<HapticsService>((ref) => HapticsService());
+
+final voiceServiceProvider = Provider<VoiceService>((ref) {
+  final voice = TtsVoiceService();
+  ref.onDispose(voice.dispose);
+  return voice;
+});
 
 /// Loads settings on start, persists every change, and keeps the audio and
 /// haptics services in line with the toggles.
@@ -39,6 +47,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
     audio.soundEnabled = state.sound;
     audio.musicEnabled = state.music;
     ref.read(hapticsProvider).enabled = state.haptics;
+    ref.read(voiceServiceProvider).enabled = state.voice;
   }
 
   Future<void> _update(AppSettings next) async {
@@ -56,6 +65,9 @@ class SettingsNotifier extends Notifier<AppSettings> {
   Future<void> setHaptics(bool v) => _update(state.copyWith(haptics: v));
   Future<void> setThemeMode(ThemeMode m) => _update(state.copyWith(themeMode: m));
   Future<void> setBoardTheme(String id) => _update(state.copyWith(boardThemeId: id));
+  Future<void> setVoice(bool v) => _update(state.copyWith(voice: v));
+  Future<void> setCheers(List<String> cheers) => _update(state.copyWith(cheers: CheerMessages.normalize(cheers)));
+  Future<void> resetCheers() => _update(state.copyWith(cheers: CheerMessages.defaults));
   Future<void> completeOnboarding() => _update(state.copyWith(onboardingDone: true));
   Future<void> resetOnboarding() => _update(state.copyWith(onboardingDone: false));
 }

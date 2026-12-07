@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/services/audio_service.dart';
 import '../../../core/services/haptics_service.dart';
+import '../../../data/models/cheer_message.dart';
 import '../../../providers/settings_providers.dart';
 import '../models/game_state.dart';
 
@@ -46,6 +47,37 @@ class GameAudioMapper {
   }
 }
 
+/// What the announcer says for a transition, or null for silence.
+String? announcementFor(GameState? prev, GameState next) {
+  if (prev == null) return null;
+  final newEvents = next.events.skip(prev.events.length);
+  for (final e in newEvents) {
+    final name = next.players[e.playerIndex].name;
+    switch (e.type) {
+      case GameEventType.snake:
+        return 'Oh no! $name got bitten by a snake.';
+      case GameEventType.ladder:
+        return 'Wow! $name climbed a ladder.';
+      case GameEventType.extraTurn:
+        return 'A six! $name rolls again.';
+      case GameEventType.won:
+        return '$name wins! Congratulations!';
+      default:
+        break;
+    }
+  }
+  final turnPassed = next.phase == GamePhase.waiting &&
+      prev.phase != GamePhase.waiting &&
+      next.currentPlayerIndex != prev.currentPlayerIndex &&
+      !next.currentPlayer.isComputer &&
+      !next.isCompleted;
+  if (turnPassed) {
+    final n = next.currentPlayer.name;
+    return n.trim().toLowerCase() == 'you' ? 'Your turn!' : "$n, it's your turn!";
+  }
+  return null;
+}
+
 /// Place once on a game screen; feed it the latest [GameState].
 class GameAudioBridge extends ConsumerStatefulWidget {
   const GameAudioBridge({super.key, required this.state, this.child});
@@ -70,6 +102,8 @@ class _GameAudioBridgeState extends ConsumerState<GameAudioBridge> {
       audio.play(sfx);
       _buzz(haptics, sfx);
     }
+    final line = announcementFor(oldWidget.state, widget.state);
+    if (line != null) ref.read(voiceServiceProvider).speak(CheerMessages.spoken(line));
   }
 
   void _buzz(HapticsService haptics, Sfx sfx) {

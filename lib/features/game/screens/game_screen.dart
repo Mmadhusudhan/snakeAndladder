@@ -5,7 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../providers/app_providers.dart';
 import '../../../providers/game_providers.dart';
 import '../board/board_widget.dart';
+import '../../../core/spacing.dart';
+import '../../../providers/cheer_providers.dart';
+import '../components/cheer_bar.dart';
 import '../components/dice_widget.dart';
+import '../components/move_log.dart';
 import '../components/game_audio_bridge.dart';
 import '../components/player_panel.dart';
 import '../components/roll_button.dart';
@@ -155,6 +159,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                     top: 56,
                     child: TurnBanner(state: state),
                   ),
+                  CheerBubble(cheer: ref.watch(localCheerFeedProvider)),
                 ],
               ),
             ),
@@ -185,6 +190,13 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                 letterSpacing: 2,
               ),
             ),
+          ),
+          CheerButton(
+            onSend: (text) {
+              final s = ref.read(gameControllerProvider);
+              // In pass-and-play the cheer comes from whoever holds the device: the current player.
+              ref.read(localCheerFeedProvider.notifier).send(s.currentPlayerIndex, s.currentPlayer, text);
+            },
           ),
           IconButton(
             tooltip: 'Restart',
@@ -226,24 +238,22 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     GameController controller,
     GameSetup setup,
   ) {
-    const topBar = 48.0;
-    const panelMin = 190.0;
-    final boardSize = (c.maxWidth - 24).clamp(200.0, c.maxHeight - topBar - panelMin);
+    const topBar = 56.0;
+    const panelMin = 170.0;
+    final boardSize = (c.maxWidth - 2 * Gap.lg).clamp(200.0, c.maxHeight - topBar - panelMin);
     return Column(
       children: [
         _topBar(context),
-        Expanded(
-          child: Center(
-            child: BoardWidget(
-              size: boardSize,
-              board: setup.board,
-              state: state,
-              timings: controller.timings,
-            ),
-          ),
+        const SizedBox(height: Gap.xs),
+        BoardWidget(
+          size: boardSize,
+          board: setup.board,
+          state: state,
+          timings: controller.timings,
         ),
+        Expanded(child: MoveLog(state: state)),
         Padding(
-          padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+          padding: const EdgeInsets.fromLTRB(Gap.lg, Gap.sm, Gap.lg, Gap.md),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

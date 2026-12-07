@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snakes_ladders/app.dart';
 import 'package:snakes_ladders/core/services/audio_service.dart';
+import 'package:snakes_ladders/core/services/voice_service.dart';
 import 'package:snakes_ladders/core/theme/app_theme.dart';
 import 'package:snakes_ladders/core/theme/board_theme.dart';
 import 'package:snakes_ladders/core/widgets/ambient_layer.dart';
@@ -92,6 +93,7 @@ void main() {
           ),
           profileRepositoryProvider.overrideWithValue(InMemoryProfileRepository()),
           audioServiceProvider.overrideWithValue(SilentAudioService()),
+        voiceServiceProvider.overrideWithValue(SilentVoiceService()),
           settingsStoreProvider.overrideWithValue(store),
         ],
         child: const SnakesLaddersApp(),

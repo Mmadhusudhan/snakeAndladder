@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/models/cheer_message.dart';
 import '../data/models/online_room.dart';
 import '../data/services/local_room_service.dart';
 import '../data/services/room_service.dart';
@@ -12,6 +13,7 @@ import '../features/game/models/board_config.dart';
 import '../features/game/models/game_state.dart';
 import '../features/game/models/player.dart';
 import 'app_providers.dart';
+import 'settings_providers.dart';
 
 /// Picks the real room service when Firebase and the backend are available,
 /// otherwise an offline simulation so the online flow still works.
@@ -54,6 +56,7 @@ class OnlineGameView {
     this.replaying = false,
     this.error,
     this.secondsLeft = 0,
+    this.lastCheer,
   });
 
   final OnlineRoom? room;
@@ -69,6 +72,9 @@ class OnlineGameView {
   final bool replaying;
   final String? error;
   final int secondsLeft;
+
+  /// Most recent cheer from anyone at the table.
+  final Cheer? lastCheer;
 
   bool get isMyTurn => room?.state != null && mySeat != null && room!.state!.currentSeat == mySeat;
 
@@ -88,6 +94,7 @@ class OnlineGameView {
     String? error,
     bool clearError = false,
     int? secondsLeft,
+    Cheer? lastCheer,
   }) {
     return OnlineGameView(
       room: room ?? this.room,
@@ -97,6 +104,7 @@ class OnlineGameView {
       replaying: replaying ?? this.replaying,
       error: clearError ? null : (error ?? this.error),
       secondsLeft: secondsLeft ?? this.secondsLeft,
+      lastCheer: lastCheer ?? this.lastCheer,
     );
   }
 }
@@ -111,6 +119,7 @@ class OnlineGameController extends Notifier<OnlineGameView> {
   GameEngine? _engine;
   ScriptedDice? _dice;
   StreamSubscription<OnlineRoom?>? _roomSub;
+  StreamSubscription<Cheer>? _cheerSub;
   StreamSubscription<GameState>? _engineSub;
   Timer? _ticker;
   int _replayed = 0;
@@ -124,6 +133,7 @@ class OnlineGameController extends Notifier<OnlineGameView> {
     final user = ref.watch(authStateProvider).value;
     ref.onDispose(() {
       _roomSub?.cancel();
+      _cheerSub?.cancel();
       _engineSub?.cancel();
       _ticker?.cancel();
       _engine?.dispose();
@@ -132,6 +142,10 @@ class OnlineGameController extends Notifier<OnlineGameView> {
     if (user != null) unawaited(service.setPresence(roomId, user.uid, true));
     _roomSub = service.watchRoom(roomId).listen(_onRoom, onError: (Object e) {
       state = state.copyWith(error: '$e');
+    });
+    _cheerSub = service.watchCheers(roomId).listen((c) {
+      state = state.copyWith(lastCheer: c);
+      ref.read(voiceServiceProvider).speak(CheerMessages.spoken(c.text));
     });
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
     return const OnlineGameView();
@@ -260,6 +274,31 @@ class OnlineGameController extends Notifier<OnlineGameView> {
       await ref.read(roomServiceProvider).roll(_roomId);
     } catch (e) {
       state = state.copyWith(rollPending: false, error: _describe(e));
+    }
+  }
+
+  /// Sends a cheer from my seat.
+  Future<void> cheer(String text) async {
+    final seat = state.mySeat;
+    final room = state.room;
+    if (seat == null || room == null) return;
+    final me = room.seatAt(seat);
+    if (me == null) return;
+    try {
+      await ref.read(roomServiceProvider).sendCheer(
+            _roomId,
+            Cheer(
+              id: '',
+              playerIndex: seat,
+              playerName: me.name,
+              avatar: me.avatar,
+              colorIndex: me.colorIndex,
+              text: text,
+              sentAt: DateTime.now(),
+            ),
+          );
+    } catch (e) {
+      state = state.copyWith(error: _describe(e));
     }
   }
 

@@ -8,6 +8,7 @@ import '../../core/widgets/themed_background.dart';
 import '../../providers/settings_providers.dart';
 import '../home/rules_screen.dart';
 import '../onboarding/onboarding_screen.dart';
+import 'cheer_editor_screen.dart';
 import '../../core/widgets/game_ui.dart';
 import '../../core/responsive.dart';
 
@@ -48,6 +49,13 @@ class SettingsScreen extends ConsumerWidget {
                     subtitle: 'Jungle groove in the background',
                     value: settings.music,
                     onChanged: notifier.setMusic,
+                  ),
+                  _Switch(
+                    icon: Icons.record_voice_over_rounded,
+                    title: 'Announcer voice',
+                    subtitle: 'Reads cheers and big moments aloud',
+                    value: settings.voice,
+                    onChanged: notifier.setVoice,
                   ),
                   _Switch(
                     icon: Icons.vibration_rounded,
@@ -94,6 +102,14 @@ class SettingsScreen extends ConsumerWidget {
                           title: const Text('How to play', style: TextStyle(fontWeight: FontWeight.w700)),
                           trailing: const Icon(Icons.chevron_right_rounded),
                           onTap: () => Navigator.of(context).push(AppRoute(builder: (_) => const RulesScreen())),
+                        ),
+                        const Divider(height: 1),
+                        ListTile(
+                          leading: Icon(Icons.chat_bubble_rounded, color: context.accent),
+                          title: const Text('Cheer messages', style: TextStyle(fontWeight: FontWeight.w700)),
+                          subtitle: const Text('Edit the 10 quick messages'),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: () => Navigator.of(context).push(AppRoute(builder: (_) => const CheerEditorScreen())),
                         ),
                         const Divider(height: 1),
                         ListTile(

@@ -143,6 +143,22 @@ waiting ──roll──▶ rolling ──▶ moving ──┬──▶ climbing
   `LiveAnimations.enabled`, which tests switch off so `pumpAndSettle` works;
   tests also set `AppTheme.fontsEnabled = false`.
 
+### Cheers & announcer voice
+
+- Tap 💬 in any game to send one of **ten quick cheer messages**. It pops up
+  as a speech bubble for everyone at the table (same device, or over
+  Realtime Database `rooms/{id}/cheers` in online games, where bots in the
+  offline simulation even answer back) and the **announcer** reads it aloud.
+- The announcer is a text-to-speech voice (`flutter_tts`) that prefers a
+  female voice when the platform offers one and also calls out snakes,
+  ladders, sixes, wins and whose turn it is. Toggle it in Settings →
+  *Announcer voice*.
+- Edit the ten messages in Settings → *Cheer messages* (persisted; *Reset*
+  restores the defaults). Messages are capped at 40 characters and emoji
+  are stripped before they are spoken.
+- A compact *recent moves* strip fills the space between the board and the
+  controls on tall phones.
+
 ### Sound, music & settings (Phase 7)
 
 All audio is **synthesised** by `tool/gen_audio.py` (dice rattle, step tick,
@@ -394,6 +410,8 @@ test/dice_cube_math_test.dart   face normals, target orientations, spin maths
 test/dice_widget_test.dart      dice lands on the rolled value, incl. long frames
 test/theme_visuals_test.dart    world themes, ambient/character painters, theme switching from home
 test/ui_kit_test.dart           size classes, responsive centring, light-mode contrast per world, glass buttons/cards
+test/cheers_test.dart           cheer messages, announcer lines, local-room cheers with bot replies, in-game bubble + voice, editor
+test/move_log_test.dart         recent-moves strip
 test/settings_audio_test.dart   sound mapping, settings persistence/audio sync, onboarding and settings flows
 test/online_test.dart           scripted replay, snapshots, forfeits, room parsing, local room service, controller sync
 test/online_flow_test.dart      lobby -> room -> bot joins -> start -> roll -> bot replies -> leave

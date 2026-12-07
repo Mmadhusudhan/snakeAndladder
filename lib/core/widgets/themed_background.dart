@@ -24,8 +24,8 @@ class ThemedBackground extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           // Soft colour blobs give the glass something to blur.
-          Positioned(top: -80, left: -60, child: _Blob(color: board.secondary.withValues(alpha: isDark ? 0.35 : 0.45), size: 320)),
-          Positioned(bottom: -120, right: -80, child: _Blob(color: board.accent.withValues(alpha: isDark ? 0.25 : 0.35), size: 380)),
+          Positioned(top: -80, left: -60, child: _Blob(color: board.secondary.withValues(alpha: isDark ? 0.25 : 0.3), size: 320)),
+          Positioned(bottom: -120, right: -80, child: _Blob(color: board.accent.withValues(alpha: isDark ? 0.18 : 0.22), size: 380)),
           if (particles) AmbientLayer(kind: board.particle, intensity: intensity, color: isDark ? null : board.accentDark.withValues(alpha: 0.7)),
           child,
         ],

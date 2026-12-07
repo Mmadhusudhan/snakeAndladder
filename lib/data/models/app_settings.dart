@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart' show ThemeMode;
 
+import 'cheer_message.dart';
+
 /// User preferences persisted on the device.
 class AppSettings {
   const AppSettings({
@@ -8,6 +10,8 @@ class AppSettings {
     this.haptics = true,
     this.themeMode = ThemeMode.dark,
     this.boardThemeId = 'jungle',
+    this.voice = true,
+    this.cheers = CheerMessages.defaults,
     this.onboardingDone = false,
     this.loaded = false,
   });
@@ -19,6 +23,12 @@ class AppSettings {
 
   /// Visual theme id (see `BoardTheme.all`).
   final String boardThemeId;
+
+  /// Spoken announcer (cheers and key moments).
+  final bool voice;
+
+  /// The ten quick cheer messages.
+  final List<String> cheers;
   final bool onboardingDone;
 
   /// False until the stored values have been read.
@@ -30,6 +40,8 @@ class AppSettings {
     bool? haptics,
     ThemeMode? themeMode,
     String? boardThemeId,
+    bool? voice,
+    List<String>? cheers,
     bool? onboardingDone,
     bool? loaded,
   }) {
@@ -39,6 +51,8 @@ class AppSettings {
       haptics: haptics ?? this.haptics,
       themeMode: themeMode ?? this.themeMode,
       boardThemeId: boardThemeId ?? this.boardThemeId,
+      voice: voice ?? this.voice,
+      cheers: cheers ?? this.cheers,
       onboardingDone: onboardingDone ?? this.onboardingDone,
       loaded: loaded ?? this.loaded,
     );
@@ -50,6 +64,8 @@ class AppSettings {
         'haptics': haptics,
         'themeMode': themeMode.name,
         'boardThemeId': boardThemeId,
+        'voice': voice,
+        'cheers': cheers,
         'onboardingDone': onboardingDone,
       };
 
@@ -62,6 +78,8 @@ class AppSettings {
           orElse: () => ThemeMode.dark,
         ),
         boardThemeId: (m['boardThemeId'] as String?) ?? 'jungle',
+        voice: (m['voice'] as bool?) ?? true,
+        cheers: m['cheers'] is List ? CheerMessages.normalize((m['cheers'] as List).map((e) => '$e').toList()) : CheerMessages.defaults,
         onboardingDone: (m['onboardingDone'] as bool?) ?? false,
         loaded: true,
       );

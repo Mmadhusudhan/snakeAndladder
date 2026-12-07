@@ -108,8 +108,8 @@ class GlassCard extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: r,
         boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.12), blurRadius: 20, offset: const Offset(0, 10)),
-          if (glow) BoxShadow(color: board.accent.withValues(alpha: 0.55), blurRadius: 28, spreadRadius: 1),
+          BoxShadow(color: Colors.black.withValues(alpha: isDark ? 0.22 : 0.08), blurRadius: 10, offset: const Offset(0, 4)),
+          if (glow) BoxShadow(color: board.accent.withValues(alpha: 0.4), blurRadius: 18),
         ],
       ),
       child: card,
@@ -179,8 +179,7 @@ class GlassButton extends StatelessWidget {
         border: Border.all(color: primary ? Colors.white.withValues(alpha: 0.55) : context.accent.withValues(alpha: 0.8), width: 1.6),
         boxShadow: enabled
             ? [
-                BoxShadow(color: (primary ? board.accentDark : Colors.black).withValues(alpha: primary ? 0.45 : 0.18), blurRadius: 16, offset: const Offset(0, 8)),
-                if (primary) BoxShadow(color: accent.withValues(alpha: 0.35), blurRadius: 24),
+                BoxShadow(color: (primary ? board.accentDark : Colors.black).withValues(alpha: primary ? 0.3 : 0.12), blurRadius: 8, offset: const Offset(0, 4)),
               ]
             : null,
       ),
