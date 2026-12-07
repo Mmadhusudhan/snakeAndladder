@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_theme.dart';
+import '../../core/widgets/themed_background.dart';
 
 /// Full rules and controls.
 class RulesScreen extends StatelessWidget {
@@ -24,8 +24,7 @@ class RulesScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('HOW TO PLAY')),
       extendBodyBehindAppBar: true,
-      body: Container(
-        decoration: AppTheme.background(theme.brightness),
+      body: ThemedBackground(
         child: SafeArea(
           child: Center(
             child: ConstrainedBox(

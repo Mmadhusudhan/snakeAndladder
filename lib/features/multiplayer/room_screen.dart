@@ -8,6 +8,7 @@ import '../../data/models/online_room.dart';
 import '../../providers/app_providers.dart';
 import '../../providers/online_providers.dart';
 import 'online_game_screen.dart';
+import '../../core/widgets/themed_background.dart';
 
 /// Waiting room: invite code, seats, start (host) and leave.
 class RoomScreen extends ConsumerStatefulWidget {
@@ -50,7 +51,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
       if (room != null && (room.isPlaying || room.isFinished) && !_navigated) {
         _navigated = true;
         Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => OnlineGameScreen(roomId: widget.roomId)),
+          AppRoute(builder: (_) => OnlineGameScreen(roomId: widget.roomId)),
         );
       }
     });
@@ -58,8 +59,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('ROOM')),
       extendBodyBehindAppBar: true,
-      body: Container(
-        decoration: AppTheme.background(theme.brightness),
+      body: ThemedBackground(
         child: SafeArea(
           child: roomAsync.when(
             loading: () => const Center(child: CircularProgressIndicator(color: AppColors.gold)),

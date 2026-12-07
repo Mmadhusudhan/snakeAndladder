@@ -1,56 +1,143 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:math' as math;
 
-import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_theme.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/live_animations.dart';
 import '../../core/services/audio_service.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/theme/board_theme.dart';
+import '../../core/widgets/themed_background.dart';
 import '../../providers/app_providers.dart';
 import '../../providers/game_providers.dart';
 import '../../providers/settings_providers.dart';
-import '../settings/settings_screen.dart';
+import '../game/components/player_token.dart';
 import '../leaderboard/leaderboard_screen.dart';
 import '../multiplayer/online_lobby_screen.dart';
 import '../profile/profile_screen.dart';
+import '../settings/settings_screen.dart';
 import 'game_setup_screen.dart';
 import 'rules_dialog.dart';
 
-/// Landing screen with the game modes available in this build.
+/// Landing screen: animated hero, theme switcher and the game modes.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
-  void _open(BuildContext context, WidgetRef ref, GameMode mode) {
-    _tap(ref);
-    ref.read(gameSetupProvider.notifier).setMode(mode, playerCount: 2);
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const GameSetupScreen()),
-    );
-  }
-
-  /// Click + (on web) the first user gesture that may start the music.
   static void _tap(WidgetRef ref) {
     final audio = ref.read(audioServiceProvider);
     audio.play(Sfx.click);
     audio.startMusic();
   }
 
+  void _open(BuildContext context, WidgetRef ref, GameMode mode) {
+    _tap(ref);
+    ref.read(gameSetupProvider.notifier).setMode(mode, playerCount: 2);
+    Navigator.of(context)
+        .push(AppRoute(builder: (_) => const GameSetupScreen()));
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final brightness = Theme.of(context).brightness;
     final theme = Theme.of(context);
+    final board = context.boardTheme;
     final profile = ref.watch(profileProvider).value;
-    // Start the music loop once the home screen is up (no-op if disabled).
     ref.listen(settingsProvider.select((s) => s.loaded), (_, loaded) {
       if (loaded) ref.read(audioServiceProvider).startMusic();
     });
     if (ref.read(settingsProvider).loaded) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => ref.read(audioServiceProvider).startMusic());
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => ref.read(audioServiceProvider).startMusic(),
+      );
     }
+
     return Scaffold(
-      body: Container(
-        decoration: AppTheme.background(brightness),
+      body: ThemedBackground(
         child: SafeArea(
           child: Stack(
             children: [
+              Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(24, 72, 24, 24),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 440),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const _Hero(),
+                        const SizedBox(height: 8),
+                        Text(
+                          'SNAKES & LADDERS',
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.displaySmall?.copyWith(
+                            color: board.accent,
+                            letterSpacing: 2,
+                            shadows: [
+                              Shadow(
+                                color: board.accent.withValues(alpha: 0.6),
+                                blurRadius: 24,
+                              ),
+                            ],
+                          ),
+                        ),
+                        Text(
+                          '${board.name} Edition',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: board.secondary,
+                            letterSpacing: 2,
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                        const ThemeSwitcher(),
+                        const SizedBox(height: 22),
+                        _ModeButton(
+                          icon: Icons.smart_toy_rounded,
+                          title: 'Play vs Computer',
+                          subtitle: 'You against up to 3 bots',
+                          onTap: () => _open(context, ref, GameMode.vsComputer),
+                        ),
+                        _ModeButton(
+                          icon: Icons.groups_rounded,
+                          title: 'Local Multiplayer',
+                          subtitle: '2 - 4 players on one device',
+                          onTap: () =>
+                              _open(context, ref, GameMode.localMultiplayer),
+                        ),
+                        _ModeButton(
+                          icon: Icons.public_rounded,
+                          title: 'Play Online',
+                          subtitle: 'Quick match or private room with a code',
+                          onTap: () {
+                            _tap(ref);
+                            Navigator.of(context).push(
+                              AppRoute(
+                                builder: (_) => const OnlineLobbyScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                        _ModeButton(
+                          icon: Icons.school_rounded,
+                          title: 'Practice',
+                          subtitle: 'Relaxed rules, no exact roll needed',
+                          onTap: () => _open(context, ref, GameMode.practice),
+                        ),
+                        const SizedBox(height: 16),
+                        TextButton.icon(
+                          onPressed: () => showRulesDialog(context),
+                          icon: Icon(
+                            Icons.help_outline_rounded,
+                            color: board.accent,
+                          ),
+                          label: Text(
+                            'How to play',
+                            style: TextStyle(color: board.accent),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
               Positioned(
                 left: 12,
                 right: 12,
@@ -61,98 +148,32 @@ class HomeScreen extends ConsumerWidget {
                       avatar: profile?.avatar ?? '🙂',
                       name: profile?.displayName ?? 'Guest',
                       rating: profile?.stats.rating,
-                      onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProfileScreen())),
+                      onTap: () => Navigator.of(
+                        context,
+                      ).push(AppRoute(builder: (_) => const ProfileScreen())),
                     ),
                     const Spacer(),
-                    IconButton(
+                    _RoundIcon(
                       tooltip: 'Settings',
-                      onPressed: () {
-                        _tap(ref);
-                        Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen()));
-                      },
-                      icon: const Icon(Icons.settings_rounded, color: AppColors.gold, size: 28),
-                    ),
-                    IconButton(
-                      tooltip: 'Leaderboard',
-                      onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LeaderboardScreen())),
-                      icon: const Icon(Icons.emoji_events_rounded, color: AppColors.gold, size: 30),
-                    ),
-                  ],
-                ),
-              ),
-              Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const SizedBox(height: 48),
-                    const _Logo(),
-                    const SizedBox(height: 12),
-                    Text(
-                      'SNAKES & LADDERS',
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.headlineMedium?.copyWith(
-                        color: AppColors.gold,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 3,
-                      ),
-                    ),
-                    Text(
-                      'Jungle Edition',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: AppColors.jungleLight,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 2,
-                      ),
-                    ),
-                    const SizedBox(height: 36),
-                    _ModeButton(
-                      icon: Icons.smart_toy_rounded,
-                      title: 'Play vs Computer',
-                      subtitle: 'You against up to 3 jungle bots',
-                      onTap: () => _open(context, ref, GameMode.vsComputer),
-                    ),
-                    const SizedBox(height: 14),
-                    _ModeButton(
-                      icon: Icons.groups_rounded,
-                      title: 'Local Multiplayer',
-                      subtitle: '2 - 4 players on one device',
-                      onTap: () => _open(context, ref, GameMode.localMultiplayer),
-                    ),
-                    const SizedBox(height: 14),
-                    _ModeButton(
-                      icon: Icons.public_rounded,
-                      title: 'Play Online',
-                      subtitle: 'Quick match or private room with a code',
+                      icon: Icons.settings_rounded,
                       onTap: () {
                         _tap(ref);
-                        Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OnlineLobbyScreen()));
+                        Navigator.of(context).push(
+                          AppRoute(builder: (_) => const SettingsScreen()),
+                        );
                       },
                     ),
-                    const SizedBox(height: 14),
-                    _ModeButton(
-                      icon: Icons.school_rounded,
-                      title: 'Practice',
-                      subtitle: 'Relaxed rules, no exact roll needed',
-                      onTap: () => _open(context, ref, GameMode.practice),
-                    ),
-                    const SizedBox(height: 28),
-                    TextButton.icon(
-                      onPressed: () => showRulesDialog(context),
-                      icon: const Icon(Icons.help_outline_rounded, color: AppColors.gold),
-                      label: const Text(
-                        'How to play',
-                        style: TextStyle(color: AppColors.gold, fontWeight: FontWeight.w700),
+                    const SizedBox(width: 8),
+                    _RoundIcon(
+                      tooltip: 'Leaderboard',
+                      icon: Icons.emoji_events_rounded,
+                      onTap: () => Navigator.of(context).push(
+                        AppRoute(builder: (_) => const LeaderboardScreen()),
                       ),
                     ),
                   ],
                 ),
               ),
-            ),
-          ),
             ],
           ),
         ),
@@ -161,8 +182,217 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
+/// Animated hero: the four explorers walking in place on a glowing disc.
+class _Hero extends StatefulWidget {
+  const _Hero();
+
+  @override
+  State<_Hero> createState() => _HeroState();
+}
+
+class _HeroState extends State<_Hero> with SingleTickerProviderStateMixin {
+  late final AnimationController _c;
+
+  @override
+  void initState() {
+    super.initState();
+    _c = AnimationController(vsync: this, duration: const Duration(seconds: 4));
+    if (LiveAnimations.enabled) _c.repeat();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final board = context.boardTheme;
+    return SizedBox(
+      height: 170,
+      child: AnimatedBuilder(
+        animation: _c,
+        builder: (context, _) {
+          final t = _c.value;
+          return Stack(
+            alignment: Alignment.center,
+            children: [
+              Container(
+                width: 190,
+                height: 190,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      board.accent.withValues(alpha: 0.35),
+                      board.accent.withValues(alpha: 0),
+                    ],
+                  ),
+                ),
+              ),
+              Transform.scale(
+                scale: 1 + 0.02 * math.sin(t * 2 * math.pi),
+                child: Container(
+                  width: 150,
+                  height: 150,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [
+                        board.secondary.withValues(alpha: 0.9),
+                        board.surface,
+                      ],
+                    ),
+                    border: Border.all(color: board.accent, width: 4),
+                    boxShadow: [
+                      BoxShadow(
+                        color: board.accent.withValues(alpha: 0.45),
+                        blurRadius: 30,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              for (var i = 0; i < 4; i++)
+                Transform.translate(
+                  offset: Offset(
+                    -66.0 + i * 44 + math.sin((t + i * 0.25) * 2 * math.pi) * 3,
+                    18 + (i.isEven ? 6 : -4),
+                  ),
+                  child: PlayerToken(
+                    size: 46,
+                    colorIndex: i,
+                    avatar: const ['🦁', '🐸', '🦊', '🐼'][i],
+                    pose: TokenPose.walking,
+                  ),
+                ),
+              Positioned(
+                top: 8,
+                child: Text(board.emoji, style: const TextStyle(fontSize: 34)),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Horizontal row of theme tiles; tapping switches the whole app's look.
+class ThemeSwitcher extends ConsumerWidget {
+  const ThemeSwitcher({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final current = ref.watch(settingsProvider.select((s) => s.boardThemeId));
+    return SizedBox(
+      height: 76,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        itemCount: BoardTheme.all.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 10),
+        itemBuilder: (context, i) {
+          final t = BoardTheme.all[i];
+          final selected = t.id == current;
+          return Semantics(
+            button: true,
+            selected: selected,
+            label: '${t.name} theme',
+            child: GestureDetector(
+              onTap: () {
+                ref.read(audioServiceProvider).play(Sfx.click);
+                ref.read(settingsProvider.notifier).setBoardTheme(t.id);
+              },
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 250),
+                width: 76,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(18),
+                  gradient: LinearGradient(
+                    colors: [t.bgTop, t.bgBottom],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  border: Border.all(
+                    color: selected ? t.accent : Colors.white24,
+                    width: selected ? 3 : 1,
+                  ),
+                  boxShadow: selected
+                      ? [
+                          BoxShadow(
+                            color: t.accent.withValues(alpha: 0.6),
+                            blurRadius: 16,
+                          ),
+                        ]
+                      : null,
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(t.emoji, style: const TextStyle(fontSize: 24)),
+                    const SizedBox(height: 2),
+                    Text(
+                      t.name,
+                      style: TextStyle(
+                        color: t.accent,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _RoundIcon extends StatelessWidget {
+  const _RoundIcon({
+    required this.tooltip,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final board = context.boardTheme;
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: Colors.white.withValues(alpha: 0.08),
+        shape: CircleBorder(
+          side: BorderSide(color: board.accent.withValues(alpha: 0.6)),
+        ),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Icon(icon, color: board.accent, size: 26),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _ProfileChip extends StatelessWidget {
-  const _ProfileChip({required this.avatar, required this.name, required this.rating, required this.onTap});
+  const _ProfileChip({
+    required this.avatar,
+    required this.name,
+    required this.rating,
+    required this.onTap,
+  });
 
   final String avatar;
   final String name;
@@ -172,6 +402,7 @@ class _ProfileChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final board = context.boardTheme;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -182,7 +413,7 @@ class _ProfileChip extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(30),
-            border: Border.all(color: AppColors.gold.withValues(alpha: 0.6)),
+            border: Border.all(color: board.accent.withValues(alpha: 0.6)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -190,7 +421,10 @@ class _ProfileChip extends StatelessWidget {
               Container(
                 width: 34,
                 height: 34,
-                decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.jungleMid),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: board.secondary,
+                ),
                 alignment: Alignment.center,
                 child: Text(avatar, style: const TextStyle(fontSize: 18)),
               ),
@@ -198,9 +432,14 @@ class _ProfileChip extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(name, style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800)),
+                  Text(name, style: theme.textTheme.labelLarge),
                   if (rating != null)
-                    Text('$rating pts', style: theme.textTheme.labelSmall?.copyWith(color: theme.hintColor)),
+                    Text(
+                      '$rating pts',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.hintColor,
+                      ),
+                    ),
                 ],
               ),
             ],
@@ -211,31 +450,7 @@ class _ProfileChip extends StatelessWidget {
   }
 }
 
-class _Logo extends StatelessWidget {
-  const _Logo();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 140,
-      height: 140,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: const RadialGradient(
-          colors: [AppColors.jungleLight, AppColors.jungleMid, AppColors.jungleDark],
-        ),
-        border: Border.all(color: AppColors.gold, width: 4),
-        boxShadow: [
-          BoxShadow(color: AppColors.gold.withValues(alpha: 0.4), blurRadius: 30),
-        ],
-      ),
-      alignment: Alignment.center,
-      child: const Text('🐍🎲', style: TextStyle(fontSize: 56)),
-    );
-  }
-}
-
-class _ModeButton extends StatelessWidget {
+class _ModeButton extends StatefulWidget {
   const _ModeButton({
     required this.icon,
     required this.title,
@@ -249,48 +464,99 @@ class _ModeButton extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
+  State<_ModeButton> createState() => _ModeButtonState();
+}
+
+class _ModeButtonState extends State<_ModeButton> {
+  bool _down = false;
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final board = context.boardTheme;
     final isDark = theme.brightness == Brightness.dark;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(22),
-        child: Ink(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(22),
-            gradient: LinearGradient(
-              colors: isDark
-                  ? [AppColors.jungleMid.withValues(alpha: 0.9), AppColors.jungleDark]
-                  : [Colors.white, const Color(0xFFE2F2D6)],
-            ),
-            border: Border.all(color: AppColors.gold.withValues(alpha: 0.7), width: 1.5),
-            boxShadow: [
-              BoxShadow(color: Colors.black.withValues(alpha: 0.3), blurRadius: 14, offset: const Offset(0, 6)),
-            ],
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.gold),
-                child: Icon(icon, color: AppColors.jungleDeep, size: 28),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: GestureDetector(
+        onTapDown: (_) => setState(() => _down = true),
+        onTapUp: (_) => setState(() => _down = false),
+        onTapCancel: () => setState(() => _down = false),
+        onTap: widget.onTap,
+        child: AnimatedScale(
+          scale: _down ? 0.97 : 1,
+          duration: const Duration(milliseconds: 120),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(22),
+              gradient: LinearGradient(
+                colors: isDark
+                    ? [
+                        board.surface.withValues(alpha: 0.95),
+                        board.bgBottom.withValues(alpha: 0.9),
+                      ]
+                    : [Colors.white, board.bgBottomLight],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-                    Text(subtitle, style: theme.textTheme.bodySmall?.copyWith(color: theme.hintColor)),
-                  ],
+              border: Border.all(
+                color: board.accent.withValues(alpha: 0.7),
+                width: 1.5,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.3),
+                  blurRadius: 14,
+                  offset: const Offset(0, 6),
                 ),
-              ),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.gold),
-            ],
+                BoxShadow(
+                  color: board.accent.withValues(alpha: 0.12),
+                  blurRadius: 20,
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 50,
+                  height: 50,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(
+                      colors: [board.accent, board.accentDark],
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: board.accent.withValues(alpha: 0.5),
+                        blurRadius: 12,
+                      ),
+                    ],
+                  ),
+                  child: Icon(widget.icon, color: board.bgBottom, size: 28),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.title,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontSize: 20,
+                        ),
+                      ),
+                      Text(
+                        widget.subtitle,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.hintColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_right_rounded, color: board.accent),
+              ],
+            ),
           ),
         ),
       ),

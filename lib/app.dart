@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/theme/app_theme.dart';
+import 'core/theme/board_theme.dart';
 import 'features/authentication/splash_screen.dart';
 import 'providers/settings_providers.dart';
 
@@ -44,12 +45,14 @@ class _SnakesLaddersAppState extends ConsumerState<SnakesLaddersApp>
   @override
   Widget build(BuildContext context) {
     final themeMode = ref.watch(settingsProvider.select((s) => s.themeMode));
+    final board = BoardTheme.byId(ref.watch(settingsProvider.select((s) => s.boardThemeId)));
     return MaterialApp(
       title: 'Snakes & Ladders',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
+      theme: AppTheme.light(board),
+      darkTheme: AppTheme.dark(board),
       themeMode: themeMode,
+      themeAnimationDuration: const Duration(milliseconds: 500),
       home: const SplashScreen(),
     );
   }

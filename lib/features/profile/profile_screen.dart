@@ -7,6 +7,7 @@ import '../../data/models/user_profile.dart';
 import '../../providers/app_providers.dart';
 import '../authentication/login_screen.dart';
 import 'history_screen.dart';
+import '../../core/widgets/themed_background.dart';
 
 /// Name, avatar, lifetime stats, history link and sign-out.
 class ProfileScreen extends ConsumerWidget {
@@ -47,8 +48,7 @@ class ProfileScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('PROFILE')),
       extendBodyBehindAppBar: true,
-      body: Container(
-        decoration: AppTheme.background(theme.brightness),
+      body: ThemedBackground(
         child: SafeArea(
           child: profile == null
               ? const Center(child: CircularProgressIndicator(color: AppColors.gold))
@@ -103,7 +103,7 @@ class ProfileScreen extends ConsumerWidget {
                         _StatsGrid(stats: profile.stats),
                         const SizedBox(height: 20),
                         OutlinedButton.icon(
-                          onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HistoryScreen())),
+                          onPressed: () => Navigator.of(context).push(AppRoute(builder: (_) => const HistoryScreen())),
                           icon: const Icon(Icons.history_rounded),
                           label: const Text('Game history'),
                         ),
@@ -127,7 +127,7 @@ class ProfileScreen extends ConsumerWidget {
                             await ref.read(authControllerProvider.notifier).signOut();
                             if (!context.mounted) return;
                             Navigator.of(context).pushAndRemoveUntil(
-                              MaterialPageRoute(builder: (_) => const LoginScreen()),
+                              AppRoute(builder: (_) => const LoginScreen()),
                               (_) => false,
                             );
                           },

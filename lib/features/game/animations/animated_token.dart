@@ -25,6 +25,7 @@ class AnimatedToken extends StatefulWidget {
     required this.style,
     required this.child,
     this.hopHeight = 18,
+    this.height,
   });
 
   /// Centre of the token in board coordinates.
@@ -33,6 +34,9 @@ class AnimatedToken extends StatefulWidget {
   final Duration duration;
   final TokenMoveStyle style;
   final double hopHeight;
+
+  /// Box height; defaults to [size] (square).
+  final double? height;
   final Widget child;
 
   @override
@@ -91,17 +95,18 @@ class _AnimatedTokenState extends State<AnimatedToken>
         final pos = _currentPosition;
         final (lift, scale) = switch (_style) {
           TokenMoveStyle.settle => (0.0, 1.0),
-          TokenMoveStyle.hop => (arc * widget.hopHeight, 1 + 0.22 * arc),
-          TokenMoveStyle.leap => (arc * widget.hopHeight * 2.2, 1 + 0.4 * arc),
+          TokenMoveStyle.hop => (arc * widget.hopHeight, 1 + 0.06 * arc),
+          TokenMoveStyle.leap => (arc * widget.hopHeight * 2.2, 1 + 0.2 * arc),
         };
         final done = _controller.value >= 1;
         // Tiny landing squash right after a hop.
         final squash = done ? 1.0 : (t > 0.92 ? 1 - 0.1 * ((t - 0.92) / 0.08) : 1.0);
+        final h = widget.height ?? widget.size;
         return Positioned(
           left: pos.dx - widget.size / 2,
-          top: pos.dy - widget.size / 2 - lift,
+          top: pos.dy - h / 2 - lift,
           width: widget.size,
-          height: widget.size,
+          height: h,
           child: Transform.scale(
             scaleX: scale / squash,
             scaleY: scale * squash,

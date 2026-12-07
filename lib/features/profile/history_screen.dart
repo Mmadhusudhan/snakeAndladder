@@ -2,10 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_theme.dart';
 import '../../data/models/match_record.dart';
 import '../../providers/app_providers.dart';
 import '../../providers/game_providers.dart';
+import '../../core/widgets/themed_background.dart';
 
 /// The signed-in player's finished matches, newest first.
 class HistoryScreen extends ConsumerWidget {
@@ -34,8 +34,7 @@ class HistoryScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('HISTORY')),
       extendBodyBehindAppBar: true,
-      body: Container(
-        decoration: AppTheme.background(theme.brightness),
+      body: ThemedBackground(
         child: SafeArea(
           child: history.when(
             loading: () => const Center(child: CircularProgressIndicator(color: AppColors.gold)),

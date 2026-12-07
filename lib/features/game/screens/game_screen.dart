@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../providers/app_providers.dart';
 import '../../../providers/game_providers.dart';
 import '../board/board_widget.dart';
@@ -14,6 +13,7 @@ import '../components/roll_button.dart';
 import '../components/turn_banner.dart';
 import '../models/game_state.dart';
 import 'game_result_screen.dart';
+import '../../../core/widgets/themed_background.dart';
 
 /// The playable board screen. Works in portrait (board on top, controls
 /// below) and landscape / desktop (board left, controls right).
@@ -126,8 +126,6 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       }
     });
 
-    final brightness = Theme.of(context).brightness;
-
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.space): _roll,
@@ -137,8 +135,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       child: Focus(
         autofocus: true,
         child: Scaffold(
-          body: Container(
-            decoration: AppTheme.background(brightness),
+          body: ThemedBackground(
             child: SafeArea(
               child: Stack(
                 children: [

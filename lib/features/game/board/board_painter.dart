@@ -2,8 +2,10 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'dart:math' as math;
+
 import '../../../core/constants/board_constants.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/board_theme.dart';
 import '../../../core/utils/board_geometry.dart';
 import '../models/board_config.dart';
 import 'ladder_renderer.dart';
@@ -13,7 +15,7 @@ import 'snake_renderer.dart';
 /// numbers and ladders are recorded into a [ui.Picture]; snake spines are
 /// sampled once per board size.
 class BoardLayout {
-  BoardLayout({required this.size, required this.board})
+  BoardLayout({required this.size, required this.board, this.theme = BoardTheme.jungle})
       : geometry = BoardGeometry(size) {
     var seed = 0;
     for (final e in board.snakes.entries) {
@@ -24,6 +26,7 @@ class BoardLayout {
         tailCenter: geometry.centerOf(e.value),
         cellSize: geometry.cellSize,
         seed: seed++,
+        palette: theme.snakes,
       ));
     }
     for (final e in board.ladders.entries) {
@@ -38,6 +41,7 @@ class BoardLayout {
 
   final double size;
   final BoardConfig board;
+  final BoardTheme theme;
   final BoardGeometry geometry;
   final List<SnakeShape> snakes = [];
   final List<LadderShape> ladders = [];
@@ -63,7 +67,7 @@ class BoardLayout {
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
     _paintCells(canvas);
-    const ladderRenderer = LadderRenderer();
+    final ladderRenderer = LadderRenderer(theme);
     for (final l in ladders) {
       ladderRenderer.paint(canvas, l, geometry.cellSize);
     }
@@ -73,29 +77,40 @@ class BoardLayout {
   void _paintCells(Canvas canvas) {
     final cs = geometry.cellSize;
     final numberStyle = TextStyle(
-      color: AppColors.cellNumber,
+      color: theme.cellNumber,
       fontSize: cs * 0.27,
       fontWeight: FontWeight.w800,
     );
     final border = Paint()
-      ..color = AppColors.cellBorder.withValues(alpha: 0.35)
+      ..color = theme.cellBorder.withValues(alpha: 0.35)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1;
+    final rng = math.Random(11);
 
     for (var cell = 1; cell <= BoardConstants.cellCount; cell++) {
       final rect = geometry.rectOf(cell);
       final (row, col) = BoardGeometry.rowColOf(cell);
-      Color fill = (row + col).isEven ? AppColors.cellA : AppColors.cellB;
+      Color fill = (row + col).isEven ? theme.cellA : theme.cellB;
       if (board.isSnakeHead(cell)) {
-        fill = Color.lerp(fill, const Color(0xFFFFB3A7), 0.55)!;
+        fill = Color.lerp(fill, theme.snakeCellTint, 0.55)!;
       } else if (board.isLadderBottom(cell)) {
-        fill = Color.lerp(fill, const Color(0xFFB9F6CA), 0.6)!;
+        fill = Color.lerp(fill, theme.ladderCellTint, 0.6)!;
       } else if (cell == BoardConstants.finalCell) {
-        fill = AppColors.cellFinal;
+        fill = theme.cellFinal;
       }
       final rrect = RRect.fromRectAndRadius(rect.deflate(0.8), Radius.circular(cs * 0.14));
-      canvas.drawRRect(rrect, Paint()..color = fill);
+      // Subtle top-light so cells read as tiles, not flat squares.
+      canvas.drawRRect(
+        rrect,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color.lerp(fill, const Color(0xFFFFFFFF), 0.18)!, fill, Color.lerp(fill, const Color(0xFF000000), 0.06)!],
+          ).createShader(rect),
+      );
       canvas.drawRRect(rrect, border);
+      _decorateCell(canvas, rect, cs, rng);
 
       final tp = TextPainter(
         text: TextSpan(text: '$cell', style: numberStyle),
@@ -114,6 +129,57 @@ class BoardLayout {
       canvas,
       finalRect.center - Offset(crown.width / 2, crown.height / 2 - cs * 0.12),
     );
+  }
+
+  /// Per-theme texture: snow caps, sand grains, rain gloss, water ripples,
+  /// jungle grass tufts. Deterministic so the cached layer is stable.
+  void _decorateCell(Canvas canvas, Rect rect, double cs, math.Random rng) {
+    switch (theme.particle) {
+      case ParticleKind.snow:
+        final cap = Path()
+          ..moveTo(rect.left + cs * 0.1, rect.top + cs * 0.12)
+          ..quadraticBezierTo(rect.left + cs * 0.3, rect.top + cs * 0.02, rect.left + cs * 0.5, rect.top + cs * 0.1)
+          ..quadraticBezierTo(rect.left + cs * 0.7, rect.top + cs * 0.18, rect.right - cs * 0.1, rect.top + cs * 0.08)
+          ..lineTo(rect.right - cs * 0.1, rect.top + cs * 0.03)
+          ..lineTo(rect.left + cs * 0.1, rect.top + cs * 0.03)
+          ..close();
+        canvas.drawPath(cap, Paint()..color = const Color(0xAAFFFFFF));
+      case ParticleKind.sand:
+        final paint = Paint()..color = theme.cellBorder.withValues(alpha: 0.18);
+        for (var i = 0; i < 5; i++) {
+          canvas.drawCircle(Offset(rect.left + cs * (0.15 + rng.nextDouble() * 0.7), rect.top + cs * (0.45 + rng.nextDouble() * 0.45)), cs * 0.018, paint);
+        }
+      case ParticleKind.rain:
+        canvas.drawLine(
+          Offset(rect.left + cs * 0.15, rect.bottom - cs * 0.14),
+          Offset(rect.right - cs * 0.15, rect.bottom - cs * 0.14),
+          Paint()
+            ..color = const Color(0x55FFFFFF)
+            ..strokeWidth = cs * 0.04
+            ..strokeCap = StrokeCap.round,
+        );
+      case ParticleKind.bubbles:
+        final paint = Paint()
+          ..color = theme.cellBorder.withValues(alpha: 0.18)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1;
+        final path = Path()..moveTo(rect.left + cs * 0.1, rect.bottom - cs * 0.22);
+        for (var i = 1; i <= 4; i++) {
+          final x = rect.left + cs * (0.1 + 0.2 * i);
+          path.quadraticBezierTo(x - cs * 0.1, rect.bottom - cs * (i.isOdd ? 0.3 : 0.14), x, rect.bottom - cs * 0.22);
+        }
+        canvas.drawPath(path, paint);
+      case ParticleKind.leaves:
+        final paint = Paint()
+          ..color = theme.cellBorder.withValues(alpha: 0.22)
+          ..strokeWidth = cs * 0.03
+          ..strokeCap = StrokeCap.round;
+        final bx = rect.left + cs * (0.6 + rng.nextDouble() * 0.25);
+        final by = rect.bottom - cs * 0.1;
+        for (final dx in [-0.06, 0.0, 0.06]) {
+          canvas.drawLine(Offset(bx, by), Offset(bx + cs * dx, by - cs * 0.14), paint);
+        }
+    }
   }
 
   void dispose() {
@@ -154,6 +220,19 @@ class BoardPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     canvas.drawPicture(layout.staticLayer());
+    if (layout.theme.glow.a > 0) {
+      // Slow-moving light sweep (caustics / haze / aurora) over the board.
+      final x = (math.sin(time * 2 * math.pi) * 0.5 + 0.5) * size.width;
+      canvas.drawRect(
+        Offset.zero & size,
+        Paint()
+          ..shader = RadialGradient(
+            center: Alignment(x / size.width * 2 - 1, -0.6),
+            radius: 1.1,
+            colors: [layout.theme.glow, layout.theme.glow.withValues(alpha: 0)],
+          ).createShader(Offset.zero & size),
+      );
+    }
 
     final hc = highlightCell;
     if (hc != null && hc >= 1 && hc <= BoardConstants.cellCount) {
@@ -162,7 +241,7 @@ class BoardPainter extends CustomPainter {
       canvas.drawRRect(
         RRect.fromRectAndRadius(rect.deflate(1.5), Radius.circular(layout.geometry.cellSize * 0.14)),
         Paint()
-          ..color = (highlightColor ?? AppColors.gold).withValues(alpha: 0.35 + 0.3 * pulse)
+          ..color = (highlightColor ?? layout.theme.accent).withValues(alpha: 0.35 + 0.3 * pulse)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 3,
       );
@@ -172,7 +251,7 @@ class BoardPainter extends CustomPainter {
     if (lb != null) {
       final ladder = layout.ladderAt(lb);
       if (ladder != null) {
-        const LadderRenderer().paintActive(canvas, ladder, layout.geometry.cellSize, transitionProgress);
+        LadderRenderer(layout.theme).paintActive(canvas, ladder, layout.geometry.cellSize, transitionProgress);
       }
     }
 

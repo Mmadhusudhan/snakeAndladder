@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_theme.dart';
 import '../../providers/online_providers.dart';
 import '../game/board/board_widget.dart';
 import '../game/components/dice_widget.dart';
@@ -14,6 +13,7 @@ import '../game/components/turn_banner.dart';
 import '../game/models/board_config.dart';
 import '../game/models/game_state.dart';
 import '../game/screens/game_result_screen.dart';
+import '../../core/widgets/themed_background.dart';
 
 /// The online match: same board and animations as local play, but every
 /// roll is decided by the server and replayed here.
@@ -69,7 +69,6 @@ class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen> {
     final controller = ref.read(onlineGameProvider(widget.roomId).notifier);
     final room = view.room;
     final game = view.game;
-    final brightness = Theme.of(context).brightness;
 
     ref.listen<OnlineGameView>(onlineGameProvider(widget.roomId), (prev, next) {
       final g = next.game;
@@ -91,8 +90,7 @@ class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen> {
       child: Focus(
         autofocus: true,
         child: Scaffold(
-          body: Container(
-            decoration: AppTheme.background(brightness),
+          body: ThemedBackground(
             child: SafeArea(
               child: room == null || game == null
                   ? const Center(child: CircularProgressIndicator(color: AppColors.gold))

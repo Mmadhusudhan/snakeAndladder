@@ -2,9 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_theme.dart';
 import '../../data/models/leaderboard_entry.dart';
 import '../../providers/app_providers.dart';
+import '../../core/widgets/themed_background.dart';
 
 /// Global rankings by rating, all-time and weekly.
 class LeaderboardScreen extends ConsumerStatefulWidget {
@@ -27,8 +27,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('LEADERBOARD')),
       extendBodyBehindAppBar: true,
-      body: Container(
-        decoration: AppTheme.background(theme.brightness),
+      body: ThemedBackground(
         child: SafeArea(
           child: Center(
             child: ConstrainedBox(

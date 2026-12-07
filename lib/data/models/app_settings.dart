@@ -7,6 +7,7 @@ class AppSettings {
     this.music = true,
     this.haptics = true,
     this.themeMode = ThemeMode.dark,
+    this.boardThemeId = 'jungle',
     this.onboardingDone = false,
     this.loaded = false,
   });
@@ -15,6 +16,9 @@ class AppSettings {
   final bool music;
   final bool haptics;
   final ThemeMode themeMode;
+
+  /// Visual theme id (see `BoardTheme.all`).
+  final String boardThemeId;
   final bool onboardingDone;
 
   /// False until the stored values have been read.
@@ -25,6 +29,7 @@ class AppSettings {
     bool? music,
     bool? haptics,
     ThemeMode? themeMode,
+    String? boardThemeId,
     bool? onboardingDone,
     bool? loaded,
   }) {
@@ -33,6 +38,7 @@ class AppSettings {
       music: music ?? this.music,
       haptics: haptics ?? this.haptics,
       themeMode: themeMode ?? this.themeMode,
+      boardThemeId: boardThemeId ?? this.boardThemeId,
       onboardingDone: onboardingDone ?? this.onboardingDone,
       loaded: loaded ?? this.loaded,
     );
@@ -43,6 +49,7 @@ class AppSettings {
         'music': music,
         'haptics': haptics,
         'themeMode': themeMode.name,
+        'boardThemeId': boardThemeId,
         'onboardingDone': onboardingDone,
       };
 
@@ -54,6 +61,7 @@ class AppSettings {
           (t) => t.name == m['themeMode'],
           orElse: () => ThemeMode.dark,
         ),
+        boardThemeId: (m['boardThemeId'] as String?) ?? 'jungle',
         onboardingDone: (m['onboardingDone'] as bool?) ?? false,
         loaded: true,
       );

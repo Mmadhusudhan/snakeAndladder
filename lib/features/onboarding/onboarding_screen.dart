@@ -7,6 +7,7 @@ import '../../providers/app_providers.dart';
 import '../../providers/settings_providers.dart';
 import '../authentication/login_screen.dart';
 import '../home/home_screen.dart';
+import '../../core/widgets/themed_background.dart';
 
 /// Three-page introduction shown on first launch (and replayable).
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -44,7 +45,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     }
     final signedIn = ref.read(authStateProvider).value != null;
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => signedIn ? const HomeScreen() : const LoginScreen()),
+      AppRoute(builder: (_) => signedIn ? const HomeScreen() : const LoginScreen()),
       (_) => false,
     );
   }
@@ -54,8 +55,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final theme = Theme.of(context);
     final last = _page == OnboardingScreen.pages.length - 1;
     return Scaffold(
-      body: Container(
-        decoration: AppTheme.background(theme.brightness),
+      body: ThemedBackground(
         child: SafeArea(
           child: Column(
             children: [

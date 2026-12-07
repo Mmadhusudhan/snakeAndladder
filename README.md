@@ -35,6 +35,9 @@ Desktop / web controls: **Space** or **Enter** rolls, **Esc** pauses.
 │   ├── app.dart                       MaterialApp, themes
 │   ├── core/
 │   │   ├── services/                  AudioService (+ SilentAudioService), HapticsService
+│   │   ├── theme/board_theme.dart     the five worlds (colours, textures, particle kind)
+│   │   ├── widgets/                   AmbientLayer (particles), ThemedBackground, GlassPanel
+│   │   ├── live_animations.dart       test switch for perpetual loops
 │   │   ├── constants/board_constants.dart
 │   │   ├── theme/app_colors.dart      jungle palette, player + snake colours
 │   │   ├── theme/app_theme.dart       light / dark themes, background gradient
@@ -100,6 +103,31 @@ waiting ──roll──▶ rolling ──▶ moving ──┬──▶ climbing
   so long snakes take longer. The board widget runs its own animation for the
   same duration, so the token arrives exactly when the engine commits the new
   position and emits a `landed` event.
+
+### Worlds, characters & visual polish (Phase 9)
+
+- **Five worlds** (`BoardTheme`): Jungle, Snow, Desert, Rain and Water. Each
+  sets the app palette, the board tiles (with a per-world texture: snow caps,
+  sand grains, rain gloss, water ripples, grass tufts), frame, ladders, snake
+  palette, a light sweep over the board, and the ambient effect behind every
+  screen (`AmbientLayer`: drifting leaves + fireflies, snowfall, blowing
+  sand with heat haze, rain with splashes, rising bubbles with caustics).
+  Switch worlds from the home screen tiles or Settings → World; the choice
+  is persisted and the whole Material theme is rebuilt from it
+  (`AppTheme.build`, carried to widgets by the `GameTheme` extension).
+- **Explorer characters** replace the round tokens (`PlayerToken` →
+  `CharacterPainter`): hat and shirt in the player colour, avatar badge on
+  the chest. They breathe while waiting, walk with swinging arms and legs
+  (facing the direction of the row), climb ladders hand over hand, flail
+  while sliding down a snake, see stars when they land dizzy, and cheer on
+  a six or a win.
+- **Typography & motion**: Fredoka display + Nunito body (bundled in
+  `assets/google_fonts/`, no network), glass panels, glowing gradient mode
+  cards with press feedback, an animated hero on the home screen, and a
+  shared fade/rise page transition (`AppRoute`).
+- Perpetual loops (particles, idle cycles, hero) are governed by
+  `LiveAnimations.enabled`, which tests switch off so `pumpAndSettle` works;
+  tests also set `AppTheme.fontsEnabled = false`.
 
 ### Sound, music & settings (Phase 7)
 
@@ -185,6 +213,7 @@ validated: snakes go down, ladders go up, no cell is both, no chaining.
 | 6 | Online multiplayer: rooms, invite codes, matchmaking, server-validated turns, forfeits | ✅ done |
 | 7 | Sound, music, haptics, settings, onboarding, rules screen, theme choice | ✅ done |
 | 8 | Icons, signing, CI, privacy policy, store / hosting release notes | ✅ done |
+| 9 | Five themed worlds with ambient effects, animated explorer characters, UI redesign | ✅ done |
 
 ---
 
@@ -349,6 +378,7 @@ test/game_rules_test.dart       movement, snakes, ladders, exact-100, six rules,
 test/game_engine_test.dart      state machine, locking, pause, reset, auto-play, dispose
 test/dice_cube_math_test.dart   face normals, target orientations, spin maths
 test/dice_widget_test.dart      dice lands on the rolled value, incl. long frames
+test/theme_visuals_test.dart    world themes, ambient/character painters, theme switching from home
 test/settings_audio_test.dart   sound mapping, settings persistence/audio sync, onboarding and settings flows
 test/online_test.dart           scripted replay, snapshots, forfeits, room parsing, local room service, controller sync
 test/online_flow_test.dart      lobby -> room -> bot joins -> start -> roll -> bot replies -> leave

@@ -6,6 +6,7 @@ import '../../core/theme/app_theme.dart';
 import '../../providers/game_providers.dart';
 import '../game/models/bot_personality.dart';
 import '../game/screens/game_screen.dart';
+import '../../core/widgets/themed_background.dart';
 
 /// Choose player count, names, avatars and rules before starting.
 class GameSetupScreen extends ConsumerWidget {
@@ -30,8 +31,7 @@ class GameSetupScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(_title(setup.mode))),
       extendBodyBehindAppBar: true,
-      body: Container(
-        decoration: AppTheme.background(theme.brightness),
+      body: ThemedBackground(
         child: SafeArea(
           child: Center(
             child: ConstrainedBox(
@@ -179,7 +179,7 @@ class GameSetupScreen extends ConsumerWidget {
                         notifier.setRules(rules.copyWith(exactRollToWin: false));
                       }
                       Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const GameScreen()),
+                        AppRoute(builder: (_) => const GameScreen()),
                       );
                     },
                     icon: const Icon(Icons.play_arrow_rounded, size: 28),

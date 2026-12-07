@@ -2,7 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/animation.dart';
 
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/board_theme.dart';
 
 /// A ladder between two cell centres.
 class LadderShape {
@@ -75,7 +75,9 @@ class LadderShape {
 
 /// Draws a wooden ladder with two rails and evenly spaced rungs.
 class LadderRenderer {
-  const LadderRenderer();
+  const LadderRenderer([this.theme = BoardTheme.jungle]);
+
+  final BoardTheme theme;
 
   void paint(Canvas canvas, LadderShape ladder, double cellSize) {
     if (ladder.length == 0) return;
@@ -91,11 +93,11 @@ class LadderRenderer {
       ..strokeCap = StrokeCap.round
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5);
     final railDark = Paint()
-      ..color = AppColors.woodDark
+      ..color = theme.woodDark
       ..strokeWidth = railWidth + 2
       ..strokeCap = StrokeCap.round;
     final rail = Paint()
-      ..color = AppColors.wood
+      ..color = theme.wood
       ..strokeWidth = railWidth
       ..strokeCap = StrokeCap.round;
     final railHighlight = Paint()
@@ -103,11 +105,11 @@ class LadderRenderer {
       ..strokeWidth = railWidth * 0.35
       ..strokeCap = StrokeCap.round;
     final rungDark = Paint()
-      ..color = AppColors.woodDark
+      ..color = theme.woodDark
       ..strokeWidth = railWidth * 0.8 + 2
       ..strokeCap = StrokeCap.round;
     final rung = Paint()
-      ..color = const Color(0xFFB07A3E)
+      ..color = theme.rung
       ..strokeWidth = railWidth * 0.8
       ..strokeCap = StrokeCap.round;
 
@@ -137,7 +139,7 @@ class LadderRenderer {
   void paintActive(Canvas canvas, LadderShape ladder, double cellSize, double progress) {
     final railGap = cellSize * 0.18;
     final halo = Paint()
-      ..color = AppColors.gold.withValues(alpha: 0.28)
+      ..color = theme.accent.withValues(alpha: 0.28)
       ..strokeWidth = railGap * 2.6
       ..strokeCap = StrokeCap.round
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
@@ -151,7 +153,7 @@ class LadderRenderer {
       c + normal * railGap,
       c - normal * railGap,
       Paint()
-        ..color = AppColors.cellFinal
+        ..color = theme.cellFinal
         ..strokeWidth = cellSize * 0.075
         ..strokeCap = StrokeCap.round,
     );

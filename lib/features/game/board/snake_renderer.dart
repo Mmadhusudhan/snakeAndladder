@@ -3,7 +3,7 @@ import 'dart:ui';
 
 import 'package:flutter/animation.dart';
 
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/board_theme.dart';
 
 /// A pre-computed snake: its curved spine sampled into points, ready to be
 /// drawn and followed by a sliding token.
@@ -16,6 +16,7 @@ class SnakeShape {
     required this.tangents,
     required this.colorIndex,
     required this.seed,
+    required this.palette,
   });
 
   final int head;
@@ -30,8 +31,11 @@ class SnakeShape {
   final int colorIndex;
   final int seed;
 
-  Color get bodyColor => AppColors.snakes[colorIndex % AppColors.snakes.length].$1;
-  Color get bellyColor => AppColors.snakes[colorIndex % AppColors.snakes.length].$2;
+  /// Body / belly colour pairs from the active theme.
+  final List<(Color, Color)> palette;
+
+  Color get bodyColor => palette[colorIndex % palette.length].$1;
+  Color get bellyColor => palette[colorIndex % palette.length].$2;
 
   Offset get headCenter => points.first;
   Offset get tailCenter => points.last;
@@ -98,6 +102,7 @@ class SnakeShape {
     required Offset tailCenter,
     required double cellSize,
     required int seed,
+    List<(Color, Color)>? palette,
   }) {
     final rng = math.Random(seed * 7919 + head * 31 + tail);
     final delta = tailCenter - headCenter;
@@ -138,6 +143,7 @@ class SnakeShape {
       tangents: tangents,
       colorIndex: seed,
       seed: seed,
+      palette: palette ?? BoardTheme.jungle.snakes,
     );
   }
 }

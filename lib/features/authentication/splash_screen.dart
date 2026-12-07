@@ -2,12 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_theme.dart';
 import '../../providers/app_providers.dart';
 import '../../providers/settings_providers.dart';
 import '../home/home_screen.dart';
 import '../onboarding/onboarding_screen.dart';
 import 'login_screen.dart';
+import '../../core/widgets/themed_background.dart';
 
 /// Starts Firebase, waits for the auth state, then routes to Login or Home.
 class SplashScreen extends ConsumerStatefulWidget {
@@ -70,11 +70,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
         WidgetsBinding.instance.addPostFrameCallback((_) => _route(const LoginScreen()));
       }
     }
-
-    final brightness = Theme.of(context).brightness;
     return Scaffold(
-      body: Container(
-        decoration: AppTheme.background(brightness),
+      body: ThemedBackground(
         child: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,

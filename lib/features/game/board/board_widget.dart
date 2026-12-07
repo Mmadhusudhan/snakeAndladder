@@ -3,6 +3,9 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/board_theme.dart';
+import '../../../core/utils/board_geometry.dart';
 import '../animations/animated_token.dart';
 import '../animations/cell_effect.dart';
 import '../components/player_token.dart';
@@ -103,15 +106,56 @@ class _BoardWidgetState extends State<BoardWidget>
     super.dispose();
   }
 
-  BoardLayout _layoutFor(double size) {
+  BoardLayout _layoutFor(double size, BoardTheme theme) {
     final current = _layout;
     if (current != null &&
         current.size == size &&
-        current.board == widget.board) {
+        current.board == widget.board &&
+        current.theme == theme) {
       return current;
     }
     current?.dispose();
-    return _layout = BoardLayout(size: size, board: widget.board);
+    return _layout = BoardLayout(size: size, board: widget.board, theme: theme);
+  }
+
+  /// Which way the token should face: along the row it is walking on.
+  bool _facingLeft(int index) {
+    final s = widget.state;
+    final cell = s.players[index].position;
+    if (cell < 1) return false;
+    final (row, _) = BoardGeometry.rowColOf(cell);
+    return row.isOdd;
+  }
+
+  TokenPose _poseFor(int index) {
+    final s = widget.state;
+    if (s.isCompleted) {
+      return s.winnerIndex == index ? TokenPose.cheering : TokenPose.idle;
+    }
+    if (index != s.currentPlayerIndex) return TokenPose.waiting;
+    switch (s.phase) {
+      case GamePhase.moving:
+        return TokenPose.walking;
+      case GamePhase.climbingLadder:
+        return TokenPose.climbing;
+      case GamePhase.slidingSnake:
+        return TokenPose.sliding;
+      case GamePhase.switchingTurn:
+        final e = s.lastEvent;
+        final prev = s.events.length >= 2
+            ? s.events[s.events.length - 2].type
+            : null;
+        if (e?.type == GameEventType.landed && prev == GameEventType.snake) {
+          return TokenPose.dizzy;
+        }
+        if (e?.type == GameEventType.landed ||
+            e?.type == GameEventType.extraTurn) {
+          return TokenPose.cheering;
+        }
+        return TokenPose.idle;
+      default:
+        return TokenPose.idle;
+    }
   }
 
   bool get _inTransition => _transitionFrom != null;
@@ -185,9 +229,10 @@ class _BoardWidgetState extends State<BoardWidget>
   @override
   Widget build(BuildContext context) {
     final size = widget.size;
-    final layout = _layoutFor(size);
+    final theme = context.boardTheme;
+    final layout = _layoutFor(size, theme);
     final cs = layout.geometry.cellSize;
-    final tokenSize = cs * 0.56;
+    final tokenSize = cs * 0.62;
     final state = widget.state;
 
     final cells = <int, List<int>>{};
@@ -212,7 +257,12 @@ class _BoardWidgetState extends State<BoardWidget>
         height: size,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(cs * 0.3),
-          border: Border.all(color: AppColors.woodDark, width: cs * 0.09),
+          border: Border.all(color: theme.frame, width: cs * 0.09),
+          gradient: LinearGradient(
+            colors: [theme.frameLight, theme.frame],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.5),
@@ -289,6 +339,8 @@ class _BoardWidgetState extends State<BoardWidget>
         colorIndex: player.colorIndex,
         avatar: player.avatar,
         isCurrent: true,
+        pose: isSnake ? TokenPose.sliding : TokenPose.climbing,
+        facingLeft: _facingLeft(index),
       ),
     );
 
@@ -334,9 +386,9 @@ class _BoardWidgetState extends State<BoardWidget>
         center += Offset(cs * 0.05, cs * 0.08);
         return Positioned(
           left: center.dx - tokenSize / 2,
-          top: center.dy - tokenSize / 2,
+          top: center.dy - tokenSize * 1.075,
           width: tokenSize,
-          height: tokenSize,
+          height: tokenSize * 1.25,
           child: Transform.rotate(
             angle: tilt,
             child: Transform.scale(scale: scale, child: child),
@@ -360,14 +412,16 @@ class _BoardWidgetState extends State<BoardWidget>
     final center = layout.geometry.centerOf(cell);
     final spread = _spreadOffset(slot, slotCount, cs);
     final size = slotCount == 1 ? tokenSize : tokenSize * 0.78;
-    final pos = center + spread + Offset(cs * 0.05, cs * 0.08);
+    final pos =
+        center + spread + Offset(cs * 0.05, cs * 0.08) - Offset(0, size * 0.45);
     return AnimatedToken(
       key: ValueKey('token-${player.id}'),
       target: pos,
       size: size,
+      height: size * 1.25,
       duration: _durationFor(index),
       style: _styleFor(index),
-      hopHeight: cs * 0.45,
+      hopHeight: cs * 0.3,
       child: IgnorePointer(
         child: PlayerToken(
           size: size,
@@ -376,6 +430,8 @@ class _BoardWidgetState extends State<BoardWidget>
           isCurrent:
               index == widget.state.currentPlayerIndex &&
               !widget.state.isCompleted,
+          pose: _poseFor(index),
+          facingLeft: _facingLeft(index),
         ),
       ),
     );

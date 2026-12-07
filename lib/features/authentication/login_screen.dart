@@ -5,6 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/app_providers.dart';
 import '../home/home_screen.dart';
+import '../../core/widgets/themed_background.dart';
 
 /// Google sign-in, guest sign-in, and an explicit offline mode when Firebase
 /// is not configured.
@@ -16,7 +17,7 @@ class LoginScreen extends ConsumerWidget {
     if (!context.mounted) return;
     if (ok) {
       Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const HomeScreen()),
+        AppRoute(builder: (_) => const HomeScreen()),
         (_) => false,
       );
       return;
@@ -38,8 +39,7 @@ class LoginScreen extends ConsumerWidget {
     final controller = ref.read(authControllerProvider.notifier);
 
     return Scaffold(
-      body: Container(
-        decoration: AppTheme.background(theme.brightness),
+      body: ThemedBackground(
         child: SafeArea(
           child: Center(
             child: SingleChildScrollView(

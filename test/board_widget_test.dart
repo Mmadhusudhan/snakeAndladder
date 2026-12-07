@@ -26,12 +26,14 @@ Widget board(GameState state) => MaterialApp(
       ),
     );
 
-/// Token centre in board coordinates (inside the wooden border, minus the
-/// small drop offset tokens are drawn with).
+/// Where the token "stands" in board coordinates: inside the wooden border,
+/// minus the small drop offset, plus the character anchor (its box centre
+/// sits 0.45 × token size above the cell point).
 Offset tokenCenter(WidgetTester tester, String id) {
   const cs = 40.0;
+  const tokenSize = cs * 0.62;
   final origin = tester.getTopLeft(find.byType(BoardWidget)) + const Offset(cs * 0.09, cs * 0.09);
-  return tester.getCenter(find.byKey(ValueKey('token-$id'))) - origin - const Offset(cs * 0.05, cs * 0.08);
+  return tester.getCenter(find.byKey(ValueKey('token-$id'))) - origin - const Offset(cs * 0.05, cs * 0.08) + const Offset(0, tokenSize * 0.45);
 }
 
 void main() {

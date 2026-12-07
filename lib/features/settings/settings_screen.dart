@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/services/audio_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/theme/board_theme.dart';
+import '../../core/widgets/themed_background.dart';
 import '../../providers/settings_providers.dart';
 import '../home/rules_screen.dart';
 import '../onboarding/onboarding_screen.dart';
@@ -22,8 +24,7 @@ class SettingsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('SETTINGS')),
       extendBodyBehindAppBar: true,
-      body: Container(
-        decoration: AppTheme.background(theme.brightness),
+      body: ThemedBackground(
         child: SafeArea(
           child: Center(
             child: ConstrainedBox(
@@ -57,6 +58,23 @@ class SettingsScreen extends ConsumerWidget {
                     onChanged: notifier.setHaptics,
                   ),
                   const SizedBox(height: 16),
+                  _Section('World'),
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: [
+                      for (final t in BoardTheme.all)
+                        _ThemeTile(
+                          theme: t,
+                          selected: settings.boardThemeId == t.id,
+                          onTap: () {
+                            audio.play(Sfx.click);
+                            notifier.setBoardTheme(t.id);
+                          },
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
                   _Section('Appearance'),
                   SegmentedButton<ThemeMode>(
                     segments: const [
@@ -76,7 +94,7 @@ class SettingsScreen extends ConsumerWidget {
                           leading: const Icon(Icons.menu_book_rounded, color: AppColors.gold),
                           title: const Text('How to play', style: TextStyle(fontWeight: FontWeight.w700)),
                           trailing: const Icon(Icons.chevron_right_rounded),
-                          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RulesScreen())),
+                          onTap: () => Navigator.of(context).push(AppRoute(builder: (_) => const RulesScreen())),
                         ),
                         const Divider(height: 1),
                         ListTile(
@@ -84,7 +102,7 @@ class SettingsScreen extends ConsumerWidget {
                           title: const Text('Replay the intro', style: TextStyle(fontWeight: FontWeight.w700)),
                           trailing: const Icon(Icons.chevron_right_rounded),
                           onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute(builder: (_) => const OnboardingScreen(replay: true)),
+                            AppRoute(builder: (_) => const OnboardingScreen(replay: true)),
                           ),
                         ),
                       ],
@@ -100,6 +118,71 @@ class SettingsScreen extends ConsumerWidget {
                 ],
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ThemeTile extends StatelessWidget {
+  const _ThemeTile({required this.theme, required this.selected, required this.onTap});
+
+  final BoardTheme theme;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: '${theme.name} world',
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 250),
+          width: 150,
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            gradient: LinearGradient(colors: [theme.bgTop, theme.bgBottom], begin: Alignment.topLeft, end: Alignment.bottomRight),
+            border: Border.all(color: selected ? theme.accent : Colors.white24, width: selected ? 3 : 1),
+            boxShadow: selected ? [BoxShadow(color: theme.accent.withValues(alpha: 0.5), blurRadius: 16)] : null,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Text(theme.emoji, style: const TextStyle(fontSize: 20)),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      theme.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: theme.accent, fontWeight: FontWeight.w900, fontSize: 15),
+                    ),
+                  ),
+                  if (selected) Icon(Icons.check_circle_rounded, color: theme.accent, size: 18),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  for (final c in [theme.cellA, theme.cellB, theme.wood, theme.snakes.first.$1])
+                    Container(
+                      width: 18,
+                      height: 18,
+                      margin: const EdgeInsets.only(right: 4),
+                      decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(5), border: Border.all(color: Colors.black26)),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(theme.tagline, style: const TextStyle(color: Colors.white70, fontSize: 11)),
+            ],
           ),
         ),
       ),

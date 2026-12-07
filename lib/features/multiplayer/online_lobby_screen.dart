@@ -6,6 +6,7 @@ import '../../core/theme/app_theme.dart';
 import '../../providers/online_providers.dart';
 import 'online_game_screen.dart';
 import 'room_screen.dart';
+import '../../core/widgets/themed_background.dart';
 
 /// Entry to online play: quick match, private room, join by code.
 class OnlineLobbyScreen extends ConsumerStatefulWidget {
@@ -50,7 +51,7 @@ class _OnlineLobbyScreenState extends ConsumerState<OnlineLobbyScreen> {
     room.watchRoom(roomId).first.then((r) {
       if (!mounted) return;
       final playing = r?.isPlaying == true || r?.isFinished == true;
-      Navigator.of(context).push(MaterialPageRoute(
+      Navigator.of(context).push(AppRoute(
         builder: (_) => playing ? OnlineGameScreen(roomId: roomId) : RoomScreen(roomId: roomId),
       ));
     });
@@ -74,7 +75,7 @@ class _OnlineLobbyScreenState extends ConsumerState<OnlineLobbyScreen> {
   Future<void> _create() => _run(() async {
         final room = await ref.read(roomServiceProvider).createRoom(maxPlayers: _tableSize);
         if (!mounted) return;
-        Navigator.of(context).push(MaterialPageRoute(builder: (_) => RoomScreen(roomId: room.id)));
+        Navigator.of(context).push(AppRoute(builder: (_) => RoomScreen(roomId: room.id)));
       });
 
   Future<void> _join() => _run(() async {
@@ -82,7 +83,7 @@ class _OnlineLobbyScreenState extends ConsumerState<OnlineLobbyScreen> {
         if (code.length != 6) throw StateError('Enter the 6-character code');
         final room = await ref.read(roomServiceProvider).joinByCode(code);
         if (!mounted) return;
-        Navigator.of(context).push(MaterialPageRoute(builder: (_) => RoomScreen(roomId: room.id)));
+        Navigator.of(context).push(AppRoute(builder: (_) => RoomScreen(roomId: room.id)));
       });
 
   @override
@@ -103,8 +104,7 @@ class _OnlineLobbyScreenState extends ConsumerState<OnlineLobbyScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('PLAY ONLINE')),
       extendBodyBehindAppBar: true,
-      body: Container(
-        decoration: AppTheme.background(theme.brightness),
+      body: ThemedBackground(
         child: SafeArea(
           child: Center(
             child: ConstrainedBox(

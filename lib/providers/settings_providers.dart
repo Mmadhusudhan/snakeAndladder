@@ -55,6 +55,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
   Future<void> setMusic(bool v) => _update(state.copyWith(music: v));
   Future<void> setHaptics(bool v) => _update(state.copyWith(haptics: v));
   Future<void> setThemeMode(ThemeMode m) => _update(state.copyWith(themeMode: m));
+  Future<void> setBoardTheme(String id) => _update(state.copyWith(boardThemeId: id));
   Future<void> completeOnboarding() => _update(state.copyWith(onboardingDone: true));
   Future<void> resetOnboarding() => _update(state.copyWith(onboardingDone: false));
 }
