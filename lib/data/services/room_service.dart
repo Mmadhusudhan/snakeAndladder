@@ -36,6 +36,9 @@ abstract class RoomService {
 
   /// Human-readable note shown in the lobby (e.g. "offline simulation").
   String? get modeNote => null;
+
+  /// True when the client must record finished games itself (no server).
+  bool get recordsResults => false;
 }
 
 Map<String, dynamic> rulesToJson(GameRulesConfig r) => {
@@ -55,6 +58,9 @@ class ApiRoomService implements RoomService {
 
   @override
   String? get modeNote => null;
+
+  @override
+  bool get recordsResults => false;
 
   @override
   Future<OnlineRoom> createRoom({int maxPlayers = 2, GameRulesConfig? rules}) async {

@@ -80,15 +80,18 @@ class MatchRecord {
 
   /// Only matches against the computer feed wins, losses and rating.
   /// Pass-and-play is history only, and practice never counts.
-  bool get countsForStats => mode == GameMode.vsComputer && myIndex != null;
+  bool get countsForStats => (mode == GameMode.vsComputer || mode == GameMode.online) && myIndex != null;
 
   /// Builds a record from a completed game. [myIndex] is the seat of the
   /// signed-in user (seat 0 against the computer).
-  factory MatchRecord.fromGame(GameState state, GameSetup setup, {int? myIndex, String? id}) {
+  factory MatchRecord.fromGame(GameState state, GameSetup setup, {int? myIndex, String? id}) =>
+      MatchRecord.fromState(state, mode: setup.mode, exactRollToWin: setup.rules.exactRollToWin, myIndex: myIndex, id: id);
+
+  factory MatchRecord.fromState(GameState state, {required GameMode mode, bool exactRollToWin = true, int? myIndex, String? id}) {
     final ended = state.completedAt ?? DateTime.now();
     return MatchRecord(
       id: id ?? ended.toUtc().millisecondsSinceEpoch.toString(),
-      mode: setup.mode,
+      mode: mode,
       players: [
         for (final (i, p) in state.players.indexed)
           MatchPlayer(
@@ -107,7 +110,7 @@ class MatchRecord {
       turns: state.turnNumber,
       durationMs: ended.difference(state.startedAt).inMilliseconds,
       endedAt: ended,
-      exactRollToWin: setup.rules.exactRollToWin,
+      exactRollToWin: exactRollToWin,
     );
   }
 

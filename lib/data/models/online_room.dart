@@ -254,6 +254,8 @@ class OnlineRoom {
           },
         },
         'seats': {for (final s in seats) '${s.seat}': s.toMap()},
+        // Membership index used by the Realtime Database rules.
+        'members': {for (final s in seats) s.uid: true},
         if (state != null) 'state': state!.toMap(),
         'moves': {for (final mv in moves) '${mv.n}': mv.toMap()},
       };

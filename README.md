@@ -106,6 +106,13 @@ waiting ──roll──▶ rolling ──▶ moving ──┬──▶ climbing
 
 ### Worlds, characters & visual polish (Phase 9)
 
+- **Weather** (`AmbientLayer`): particles in depth layers (far ones small,
+  slow and blurred; near ones big and sharp), wind that gusts over time,
+  plus per-world extras: lightning bolts, fog and puddle splashes for Rain;
+  sun glare, heat shimmer and dust clouds for Desert; sparkling near flakes
+  and snow banks for Snow; god-rays, caustic ripples, wobbling bubbles and
+  plankton for Water; light shafts, fluttering leaves and fireflies for
+  Jungle.
 - **Five worlds** (`BoardTheme`): Jungle, Snow, Desert, Rain and Water. Each
   sets the app palette, the board tiles (with a per-world texture: snow caps,
   sand grains, rain gloss, water ripples, grass tufts), frame, ladders, snake
@@ -366,9 +373,22 @@ goes through the backend inside an RTDB transaction.**
    2-player game. Finished games are written to Firestore `games/{roomId}`,
    each player's history, their stats and both leaderboards, server-side.
 
-Without Firebase and a backend URL the lobby runs an **offline simulation**
-(`LocalRoomService`): the same room logic in Dart with bots that join and
-roll, so the whole flow can be tried on one device.
+### Online without a server (default on phones)
+
+When Firebase is configured but no backend URL is set, the app uses
+`RtdbRoomService`: phones write rooms straight into Realtime Database using
+atomic transactions on `rooms/{id}` and the shared `RoomLogic` (create,
+join by code, start, roll, idle takeover, forfeit, quick match). The
+security rules only let seated players (`rooms/{id}/members/{uid}`) write
+their room, codes can be claimed once, and queue entries expire after two
+minutes. Dice are rolled by the acting phone, so this mode trusts the
+clients; the server mode (`API_BASE_URL`) keeps server-rolled dice for
+competitive play. Finished games are recorded by each phone into its own
+history and stats (`GameMode.online`).
+
+Without Firebase at all the lobby runs an **offline simulation**
+(`LocalRoomService`): the same room logic with bots that join and roll, so
+the whole flow can be tried on one device.
 
 ### Security principles
 
@@ -422,6 +442,8 @@ test/theme_visuals_test.dart    world themes, ambient/character painters, theme 
 test/ui_kit_test.dart           size classes, responsive centring, light-mode contrast per world, glass buttons/cards
 test/cheers_test.dart           cheer messages, announcer lines, local-room cheers with bot replies, in-game bubble + voice, editor
 test/move_log_test.dart         recent-moves strip
+test/rtdb_rooms_test.dart       RoomLogic, two phones sharing a store: rooms, quick match, cheers; rules sanity
+test/weather_test.dart          weather painter across kinds and time
 test/settings_audio_test.dart   sound mapping, settings persistence/audio sync, onboarding and settings flows
 test/online_test.dart           scripted replay, snapshots, forfeits, room parsing, local room service, controller sync
 test/online_flow_test.dart      lobby -> room -> bot joins -> start -> roll -> bot replies -> leave

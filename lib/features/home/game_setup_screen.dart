@@ -20,6 +20,7 @@ class GameSetupScreen extends ConsumerWidget {
         GameMode.vsComputer => 'Play vs Computer',
         GameMode.localMultiplayer => 'Local Multiplayer',
         GameMode.practice => 'Practice',
+        GameMode.online => 'Online',
       };
 
   @override

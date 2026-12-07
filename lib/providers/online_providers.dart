@@ -5,26 +5,39 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/models/cheer_message.dart';
 import '../data/models/online_room.dart';
+import '../data/models/match_record.dart';
 import '../data/services/local_room_service.dart';
 import '../data/services/room_service.dart';
+import '../data/services/room_store.dart';
+import '../data/services/rtdb_room_service.dart';
 import '../features/game/engine/dice.dart';
 import '../features/game/engine/game_engine.dart';
 import '../features/game/models/board_config.dart';
 import '../features/game/models/game_state.dart';
 import '../features/game/models/player.dart';
 import 'app_providers.dart';
+import 'game_providers.dart';
 import 'settings_providers.dart';
 
-/// Picks the real room service when Firebase and the backend are available,
-/// otherwise an offline simulation so the online flow still works.
+/// Picks the room service: the server-backed one when a backend URL is
+/// configured, otherwise rooms straight on the Realtime Database when
+/// Firebase is available and the user is signed in, otherwise an offline
+/// simulation so the online flow still works.
 final roomServiceProvider = Provider<RoomService>((ref) {
   final status = ref.watch(firebaseStatusProvider).value;
   final api = ref.watch(apiClientProvider);
   final user = ref.watch(authStateProvider).value;
-  if (status != null && status.available && api.isEnabled && user != null && !user.isOffline) {
-    return ApiRoomService(api: api);
-  }
   final profile = ref.watch(profileProvider).value;
+  final online = status != null && status.available && user != null && !user.isOffline;
+  if (online && api.isEnabled) return ApiRoomService(api: api);
+  if (online) {
+    return RtdbRoomService(
+      store: FirebaseRoomStore(),
+      uid: user.uid,
+      name: profile?.displayName ?? user.fallbackName,
+      avatar: profile?.avatar ?? '🦁',
+    );
+  }
   final local = LocalRoomService(
     uid: user?.uid ?? 'local',
     name: profile?.displayName ?? user?.fallbackName ?? 'You',
@@ -254,6 +267,27 @@ class OnlineGameController extends Notifier<OnlineGameView> {
     _replayed = st.moveCount;
   }
 
+  bool _recorded = false;
+
+  /// Serverless rooms: save the finished game to my history/stats here.
+  void _recordIfNeeded(OnlineRoom room) {
+    if (_recorded || !room.isFinished) return;
+    final service = ref.read(roomServiceProvider);
+    final user = ref.read(authStateProvider).value;
+    final engine = _engine;
+    final seat = state.mySeat;
+    if (!service.recordsResults || user == null || engine == null || seat == null) return;
+    _recorded = true;
+    final record = MatchRecord.fromState(
+      engine.state.copyWith(winnerIndex: room.effectiveWinnerSeat, completedAt: DateTime.now()),
+      mode: GameMode.online,
+      exactRollToWin: room.rules.exactRollToWin,
+      myIndex: seat,
+      id: room.id,
+    );
+    ref.read(profileRepositoryProvider).recordMatch(user.uid, record).catchError((Object e) => debugPrint('record online game: $e'));
+  }
+
   /// Applies forfeits and early endings that do not come as moves.
   void _syncMeta(OnlineRoom room) {
     final engine = _engine!;
@@ -262,6 +296,7 @@ class OnlineGameController extends Notifier<OnlineGameView> {
     }
     final winner = room.effectiveWinnerSeat;
     if (room.isFinished && winner != null && !engine.state.isCompleted) engine.declareWinner(winner);
+    if (room.isFinished) _recordIfNeeded(room);
     if (room.isPlaying && engine.state.phase == GamePhase.waiting && engine.state.currentPlayerIndex != room.state!.currentSeat) {
       _resync(room);
     }

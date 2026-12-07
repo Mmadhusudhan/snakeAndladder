@@ -18,6 +18,7 @@ class HistoryScreen extends ConsumerWidget {
         GameMode.vsComputer => 'vs Computer',
         GameMode.localMultiplayer => 'Pass & play',
         GameMode.practice => 'Practice',
+        GameMode.online => 'Online',
       };
 
   static String when(DateTime d) {

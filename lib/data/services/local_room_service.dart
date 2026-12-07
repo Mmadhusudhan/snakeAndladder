@@ -49,6 +49,9 @@ class LocalRoomService implements RoomService {
   @override
   String? get modeNote => simulateOpponents ? 'Offline simulation: opponents are bots on this device.' : null;
 
+  @override
+  bool get recordsResults => false;
+
   Map<String, OnlineRoom> get rooms => Map.unmodifiable(_rooms);
 
   OnlineRoom _require(String id) {

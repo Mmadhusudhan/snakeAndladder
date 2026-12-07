@@ -10,7 +10,7 @@ import '../features/game/models/game_state.dart';
 import '../features/game/models/player.dart';
 
 /// Which kind of match the user picked.
-enum GameMode { vsComputer, localMultiplayer, practice }
+enum GameMode { vsComputer, localMultiplayer, practice, online }
 
 /// Everything needed to start a game.
 class GameSetup {
@@ -44,7 +44,7 @@ class GameSetup {
     final players = <Player>[];
     var botIndex = 0;
     for (var i = 0; i < count; i++) {
-      final isComputer = mode != GameMode.localMultiplayer && i > 0;
+      final isComputer = mode != GameMode.localMultiplayer && mode != GameMode.online && i > 0;
       if (isComputer) {
         final bot = BotPersonality.all[botIndex++ % BotPersonality.all.length];
         players.add(Player(
