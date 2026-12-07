@@ -130,7 +130,7 @@ class _OnlineLobbyScreenState extends ConsumerState<OnlineLobbyScreen> {
                       ),
                     ),
                   if (myRoom != null)
-                    GlassCard(padding: EdgeInsets.zero,
+                    GlassCard(padding: EdgeInsets.zero, margin: const EdgeInsets.symmetric(vertical: 5),
                       child: ListTile(
                         leading: Icon(Icons.meeting_room_rounded, color: context.accent),
                         title: const Text('You have a game in progress', style: TextStyle(fontWeight: FontWeight.w700)),
@@ -153,7 +153,7 @@ class _OnlineLobbyScreenState extends ConsumerState<OnlineLobbyScreen> {
                   ),
                   const SizedBox(height: 22),
                   if (_searching)
-                    GlassCard(padding: EdgeInsets.zero,
+                    GlassCard(padding: EdgeInsets.zero, margin: const EdgeInsets.symmetric(vertical: 5),
                       child: Padding(
                         padding: const EdgeInsets.all(18),
                         child: Column(

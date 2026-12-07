@@ -55,6 +55,9 @@ class OnlineMove {
     this.extraTurn = false,
     this.forfeit = false,
     this.auto = false,
+    this.duelDefender,
+    this.duelRolls = const [],
+    this.duelLoser,
   });
 
   final int n;
@@ -74,6 +77,14 @@ class OnlineMove {
   /// Rolled by someone else because the player idled past the deadline.
   final bool auto;
 
+  /// Duel that followed the move: the defending seat, the alternating
+  /// attacker/defender rolls (ties included), and who lost.
+  final int? duelDefender;
+  final List<int> duelRolls;
+  final int? duelLoser;
+
+  bool get hasDuel => duelDefender != null;
+
   factory OnlineMove.fromMap(Map<String, dynamic> m) => OnlineMove(
         n: _int(m['n']),
         seat: _int(m['seat']),
@@ -85,11 +96,17 @@ class OnlineMove {
         extraTurn: m['extraTurn'] == true,
         forfeit: m['forfeit'] == true,
         auto: m['auto'] == true,
+        duelDefender: m['duelDefender'] == null ? null : _int(m['duelDefender']),
+        duelRolls: [for (final r in (m['duelRolls'] as List? ?? const [])) _int(r)],
+        duelLoser: m['duelLoser'] == null ? null : _int(m['duelLoser']),
       );
 
   Map<String, dynamic> toMap() => {
         'n': n, 'seat': seat, 'roll': roll, 'from': from, 'landing': landing, 'to': to,
         'outcome': outcome, 'extraTurn': extraTurn, 'forfeit': forfeit, 'auto': auto,
+        if (duelDefender != null) 'duelDefender': duelDefender,
+        if (duelRolls.isNotEmpty) 'duelRolls': duelRolls,
+        if (duelLoser != null) 'duelLoser': duelLoser,
       };
 }
 
@@ -226,6 +243,7 @@ class OnlineRoom {
         extraTurnOnSix: rulesMap['extraTurnOnSix'] != false,
         needSixToStart: rulesMap['needSixToStart'] == true,
         maxConsecutiveSixes: _int(rulesMap['maxConsecutiveSixes'], 3),
+        duelOnSameCell: rulesMap['duelOnSameCell'] == true,
       ),
       seats: seats,
       state: m['state'] == null ? null : OnlineState.fromMap(asStringMap(m['state'])),
@@ -251,6 +269,7 @@ class OnlineRoom {
             'needSixToStart': rules.needSixToStart,
             'maxConsecutiveSixes': rules.maxConsecutiveSixes,
             'diceSides': rules.diceSides,
+            'duelOnSameCell': rules.duelOnSameCell,
           },
         },
         'seats': {for (final s in seats) '${s.seat}': s.toMap()},

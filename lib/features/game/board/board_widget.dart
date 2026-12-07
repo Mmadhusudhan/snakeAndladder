@@ -12,6 +12,7 @@ import '../components/player_token.dart';
 import '../engine/game_engine.dart';
 import '../models/board_config.dart';
 import '../models/game_state.dart';
+import 'board_frame_painter.dart';
 import 'board_painter.dart';
 
 /// The square board with animated snakes, ladders and player tokens.
@@ -252,67 +253,55 @@ class _BoardWidgetState extends State<BoardWidget>
     final merged = Listenable.merge([_ticker, _transition]);
 
     return RepaintBoundary(
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(cs * 0.3),
-          border: Border.all(color: theme.frame, width: cs * 0.09),
-          gradient: LinearGradient(
-            colors: [theme.frameLight, theme.frame],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.5),
-              blurRadius: 24,
-              offset: const Offset(0, 12),
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(cs * 0.22),
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Positioned.fill(
-                child: AnimatedBuilder(
-                  animation: merged,
-                  builder: (context, _) => CustomPaint(
-                    painter: BoardPainter(
-                      layout: layout,
-                      time: _ticker.value,
-                      highlightCell: highlight,
-                      highlightColor:
-                          AppColors.players[currentPlayer.colorIndex],
-                      activeSnakeHead: snakeHead,
-                      activeLadderBottom: ladderBottom,
-                      transitionProgress: _transition.value,
+      child: CustomPaint(
+        painter: BoardFramePainter(theme: theme, cellSize: cs),
+        child: Container(
+          width: size,
+          height: size,
+          padding: EdgeInsets.all(cs * 0.09),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(cs * 0.22),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned.fill(
+                  child: AnimatedBuilder(
+                    animation: merged,
+                    builder: (context, _) => CustomPaint(
+                      painter: BoardPainter(
+                        layout: layout,
+                        time: _ticker.value,
+                        highlightCell: highlight,
+                        highlightColor:
+                            AppColors.players[currentPlayer.colorIndex],
+                        activeSnakeHead: snakeHead,
+                        activeLadderBottom: ladderBottom,
+                        transitionProgress: _transition.value,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              ?_landingEffect(layout),
-              for (final entry in cells.entries)
-                for (final (slot, index) in entry.value.indexed)
-                  _positionedToken(
-                    layout: layout,
-                    cell: entry.key,
-                    slot: slot,
-                    slotCount: entry.value.length,
-                    index: index,
-                    tokenSize: tokenSize,
-                  ),
-              for (var i = 0; i < state.players.length; i++)
-                if (_isTransitioning(i))
-                  _pathToken(
-                    layout: layout,
-                    index: i,
-                    tokenSize: tokenSize,
-                    merged: merged,
-                  ),
-            ],
+                ?_landingEffect(layout),
+                for (final entry in cells.entries)
+                  for (final (slot, index) in entry.value.indexed)
+                    _positionedToken(
+                      layout: layout,
+                      cell: entry.key,
+                      slot: slot,
+                      slotCount: entry.value.length,
+                      index: index,
+                      tokenSize: tokenSize,
+                    ),
+                for (var i = 0; i < state.players.length; i++)
+                  if (_isTransitioning(i))
+                    _pathToken(
+                      layout: layout,
+                      index: i,
+                      tokenSize: tokenSize,
+                      merged: merged,
+                    ),
+              ],
+            ),
           ),
         ),
       ),

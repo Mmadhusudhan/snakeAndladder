@@ -168,20 +168,20 @@ class SnakeRenderer {
 
     final body = snake.bodyColor;
     final belly = snake.bellyColor;
-    final outline = Color.lerp(body, const Color(0xFF000000), 0.5)!;
-    final dark = Color.lerp(body, const Color(0xFF000000), 0.28)!;
-    final light = Color.lerp(body, const Color(0xFFFFFFFF), 0.25)!;
+    final outline = Color.lerp(body, const Color(0xFF000000), 0.55)!;
+    final dark = Color.lerp(body, const Color(0xFF000000), 0.32)!;
+    final light = Color.lerp(body, const Color(0xFFFFFFFF), 0.3)!;
+    final saddle = Color.lerp(body, const Color(0xFF000000), 0.45)!;
+    final saddleEdge = Color.lerp(body, const Color(0xFFFFFFFF), 0.55)!;
 
-    // Lunge envelope: strong at the start of a bite, fading by a third in.
     final lunge = bite == null ? 0.0 : (bite < 0.35 ? math.sin(math.pi * bite / 0.35) : 0.0);
     final thrash = bite == null ? 1.0 : 1 + 1.6 * math.sin(math.pi * bite);
     final pts = snake.swayedPoints(time, cellSize, intensity: thrash);
 
     double radiusAt(int i) {
       final t = i / (n - 1);
-      // Thin neck, thick middle, slim tail — like a real snake.
-      final profile = math.sin(math.pi * (0.12 + 0.88 * t)).clamp(0.0, 1.0);
-      var r = cellSize * (0.07 + 0.13 * profile) * (1 - 0.55 * t * t);
+      final profile = math.sin(math.pi * (0.1 + 0.9 * t)).clamp(0.0, 1.0);
+      var r = cellSize * (0.075 + 0.145 * profile) * (1 - 0.5 * t * t);
       if (bite != null) {
         final d = t - bite;
         r *= 1 + 0.55 * math.exp(-(d * d) / 0.0025);
@@ -189,99 +189,79 @@ class SnakeRenderer {
       return r;
     }
 
-    // Build a closed outline: left edge head->tail, right edge tail->head.
-    final left = <Offset>[];
-    final right = <Offset>[];
-    for (var i = 0; i < n; i++) {
+    final normals = List<Offset>.generate(n, (i) {
       final tan = i < n - 1 ? pts[i + 1] - pts[i] : pts[i] - pts[i - 1];
       final len = tan.distance;
-      final nrm = len == 0 ? const Offset(0, 1) : Offset(-tan.dy / len, tan.dx / len);
-      final r = radiusAt(i);
-      left.add(pts[i] + nrm * r);
-      right.add(pts[i] - nrm * r);
-    }
-    final bodyPath = Path()..moveTo(left.first.dx, left.first.dy);
-    for (final p in left.skip(1)) {
-      bodyPath.lineTo(p.dx, p.dy);
-    }
-    for (final p in right.reversed) {
-      bodyPath.lineTo(p.dx, p.dy);
-    }
-    bodyPath.close();
+      return len == 0 ? const Offset(0, 1) : Offset(-tan.dy / len, tan.dx / len);
+    });
+    final radii = List<double>.generate(n, radiusAt);
 
-    // Shadow, outline, body gradient.
-    canvas.save();
-    canvas.translate(cellSize * 0.05, cellSize * 0.09);
-    canvas.drawPath(bodyPath, Paint()..color = const Color(0x44000000)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
-    canvas.restore();
-    canvas.drawPath(
-      bodyPath,
-      Paint()
-        ..color = outline
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3
-        ..strokeJoin = StrokeJoin.round,
-    );
-    final bounds = bodyPath.getBounds();
-    canvas.drawPath(
-      bodyPath,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [light, body, dark],
-          stops: const [0, 0.45, 1],
-        ).createShader(bounds),
-    );
-
-    // Belly stripe: a thinner band along the spine, lighter colour.
-    final bellyPath = Path();
-    for (var i = 0; i < n; i++) {
-      final tan = i < n - 1 ? pts[i + 1] - pts[i] : pts[i] - pts[i - 1];
-      final len = tan.distance;
-      final nrm = len == 0 ? const Offset(0, 1) : Offset(-tan.dy / len, tan.dx / len);
-      final r = radiusAt(i) * 0.42;
-      final p = pts[i] + nrm * (radiusAt(i) * 0.25);
-      if (i == 0) {
-        bellyPath.moveTo(p.dx + nrm.dx * r, p.dy + nrm.dy * r);
-      } else {
-        bellyPath.lineTo(p.dx + nrm.dx * r, p.dy + nrm.dy * r);
+    Path ribbon(double leftK, double rightK) {
+      final p = Path();
+      for (var i = 0; i < n; i++) {
+        final o = pts[i] + normals[i] * (radii[i] * leftK);
+        if (i == 0) {
+          p.moveTo(o.dx, o.dy);
+        } else {
+          p.lineTo(o.dx, o.dy);
+        }
       }
+      for (var i = n - 1; i >= 0; i--) {
+        final o = pts[i] + normals[i] * (radii[i] * rightK);
+        p.lineTo(o.dx, o.dy);
+      }
+      p.close();
+      return p;
     }
-    for (var i = n - 1; i >= 0; i--) {
-      final tan = i < n - 1 ? pts[i + 1] - pts[i] : pts[i] - pts[i - 1];
-      final len = tan.distance;
-      final nrm = len == 0 ? const Offset(0, 1) : Offset(-tan.dy / len, tan.dx / len);
-      final r = radiusAt(i) * 0.42;
-      final p = pts[i] + nrm * (radiusAt(i) * 0.25);
-      bellyPath.lineTo(p.dx - nrm.dx * r, p.dy - nrm.dy * r);
-    }
-    bellyPath.close();
-    canvas.drawPath(bellyPath, Paint()..color = belly.withValues(alpha: 0.55));
 
-    // Scale pattern: little diamonds along the back, two rows, alternating.
-    final scalePaint = Paint()..color = dark.withValues(alpha: 0.55);
-    final scaleLight = Paint()..color = light.withValues(alpha: 0.35);
-    final step = math.max(2, (n / 28).round());
-    for (var i = step; i < n - step; i += step) {
+    final bodyPath = ribbon(1, -1);
+    final bounds = bodyPath.getBounds();
+
+    // Drop shadow.
+    canvas.save();
+    canvas.translate(cellSize * 0.06, cellSize * 0.1);
+    canvas.drawPath(bodyPath, Paint()..color = const Color(0x55000000)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5));
+    canvas.restore();
+
+    // Body fill with a cross-body gradient, then rounded shading inside.
+    canvas.drawPath(
+      bodyPath,
+      Paint()
+        ..shader = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [light, body, dark], stops: const [0, 0.5, 1]).createShader(bounds),
+    );
+    canvas.save();
+    canvas.clipPath(bodyPath);
+    // Dark rim all around gives the cylinder look.
+    canvas.drawPath(bodyPath, Paint()..color = outline.withValues(alpha: 0.55)..style = PaintingStyle.stroke..strokeWidth = cellSize * 0.09..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3));
+    // Specular highlight band along one side.
+    canvas.drawPath(ribbon(-0.3, -0.62), Paint()..color = light.withValues(alpha: 0.55)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2));
+    // Belly: lighter band on the other side with transverse scutes.
+    canvas.drawPath(ribbon(0.95, 0.35), Paint()..color = belly.withValues(alpha: 0.75));
+    final scute = Paint()..color = dark.withValues(alpha: 0.35)..strokeWidth = 1;
+    for (var i = 2; i < n - 2; i += 2) {
+      canvas.drawLine(pts[i] + normals[i] * (radii[i] * 0.95), pts[i] + normals[i] * (radii[i] * 0.38), scute);
+    }
+    // Saddle pattern: dark blotches with a pale edge along the back.
+    final step = math.max(3, (n / 16).round());
+    for (var i = step; i < n - 2; i += step) {
       final tan = pts[i + 1] - pts[i - 1];
       final len = tan.distance;
       if (len == 0) continue;
       final dir = tan / len;
-      final nrm = Offset(-dir.dy, dir.dx);
-      final r = radiusAt(i);
-      final size = r * 0.42;
-      for (final side in [-0.45, 0.45]) {
-        final c = pts[i] - nrm * (r * side) - nrm * (r * 0.1);
-        final diamond = Path()
-          ..moveTo(c.dx + dir.dx * size, c.dy + dir.dy * size)
-          ..lineTo(c.dx + nrm.dx * size * 0.6, c.dy + nrm.dy * size * 0.6)
-          ..lineTo(c.dx - dir.dx * size, c.dy - dir.dy * size)
-          ..lineTo(c.dx - nrm.dx * size * 0.6, c.dy - nrm.dy * size * 0.6)
-          ..close();
-        canvas.drawPath(diamond, (i ~/ step).isEven ? scalePaint : scaleLight);
-      }
+      final r = radii[i];
+      final c = pts[i] - normals[i] * (r * 0.15);
+      canvas.save();
+      canvas.translate(c.dx, c.dy);
+      canvas.rotate(math.atan2(dir.dy, dir.dx));
+      final blotch = Rect.fromCenter(center: Offset.zero, width: r * 1.5, height: r * 1.25);
+      canvas.drawOval(blotch.inflate(r * 0.14), Paint()..color = saddleEdge.withValues(alpha: 0.5));
+      canvas.drawOval(blotch, Paint()..color = saddle);
+      canvas.drawOval(Rect.fromCenter(center: Offset(0, -r * 0.1), width: r * 0.6, height: r * 0.45), Paint()..color = body.withValues(alpha: 0.6));
+      canvas.restore();
     }
+    canvas.restore();
+    // Outline.
+    canvas.drawPath(bodyPath, Paint()..color = outline..style = PaintingStyle.stroke..strokeWidth = 2.2..strokeJoin = StrokeJoin.round);
 
     _paintHead(canvas, snake, pts, cellSize, time, body, outline, lunge);
   }

@@ -5,6 +5,7 @@ import '../../features/game/engine/game_rules.dart';
 import '../../features/game/models/game_rules_config.dart';
 import '../models/cheer_message.dart';
 import '../models/online_room.dart';
+import 'room_logic.dart';
 import 'room_service.dart';
 
 /// A faithful in-process copy of the server's room logic, for tests and for
@@ -158,6 +159,19 @@ class LocalRoomService implements RoomService {
   Future<void> roll(String roomId) async => _roll(roomId, uid);
 
   void _roll(String roomId, String actor) {
+    final existing = _require(roomId);
+    final (updated, _) = RoomLogic.roll(existing, actor: actor, roll: _rng.nextInt(6) + 1, now: _now(), nextRoll: () => _rng.nextInt(6) + 1);
+    _put(updated);
+    if (updated.isFinished) {
+      _release(updated);
+    } else {
+      _scheduleBot(updated.id);
+    }
+  }
+
+  // Kept for reference by older tests; superseded by RoomLogic.
+  // ignore: unused_element
+  void _rollLegacy(String roomId, String actor) {
     var room = _require(roomId);
     if (!room.isPlaying) throw StateError('Game is not in progress');
     final mine = room.seatOf(actor);

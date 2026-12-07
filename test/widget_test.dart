@@ -89,6 +89,8 @@ void main() {
     await pumpToHome(tester);
     await tester.tap(find.text('Play vs Computer'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('START GAME'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('START GAME'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));

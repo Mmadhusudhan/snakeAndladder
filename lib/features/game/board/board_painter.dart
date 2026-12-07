@@ -91,6 +91,11 @@ class BoardLayout {
       final rect = geometry.rectOf(cell);
       final (row, col) = BoardGeometry.rowColOf(cell);
       Color fill = (row + col).isEven ? theme.cellA : theme.cellB;
+      if (theme.cellTints.isNotEmpty) {
+        // Diagonal bands of extra tints so the board is not a flat checkerboard.
+        final band = ((row + col) ~/ 2) % (theme.cellTints.length + 1);
+        if (band > 0) fill = Color.lerp(fill, theme.cellTints[band - 1], 0.6)!;
+      }
       if (board.isSnakeHead(cell)) {
         fill = Color.lerp(fill, theme.snakeCellTint, 0.55)!;
       } else if (board.isLadderBottom(cell)) {
@@ -119,16 +124,36 @@ class BoardLayout {
       tp.paint(canvas, rect.topLeft + Offset(cs * 0.09, cs * 0.05));
     }
 
-    // Crown on the final cell.
-    final crown = TextPainter(
-      text: TextSpan(text: '👑', style: TextStyle(fontSize: cs * 0.42)),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    final finalRect = geometry.rectOf(BoardConstants.finalCell);
-    crown.paint(
-      canvas,
-      finalRect.center - Offset(crown.width / 2, crown.height / 2 - cs * 0.12),
-    );
+    _paintFinishFlag(canvas, geometry.rectOf(BoardConstants.finalCell), cs);
+  }
+
+  /// Checkered finish flag on a pole, planted in cell 100.
+  void _paintFinishFlag(Canvas canvas, Rect cell, double cs) {
+    final base = Offset(cell.left + cs * 0.3, cell.bottom - cs * 0.1);
+    final top = Offset(cell.left + cs * 0.3, cell.top + cs * 0.28);
+    canvas.drawLine(base + const Offset(1.5, 1.5), top + const Offset(1.5, 1.5), Paint()..color = const Color(0x55000000)..strokeWidth = cs * 0.05..strokeCap = StrokeCap.round);
+    canvas.drawLine(base, top, Paint()..color = const Color(0xFF4A3B2A)..strokeWidth = cs * 0.05..strokeCap = StrokeCap.round);
+    canvas.drawCircle(top, cs * 0.05, Paint()..color = const Color(0xFFFFC857));
+    final w = cs * 0.5;
+    final h = cs * 0.34;
+    final flag = Path()
+      ..moveTo(top.dx, top.dy)
+      ..quadraticBezierTo(top.dx + w * 0.5, top.dy - h * 0.12, top.dx + w, top.dy + h * 0.05)
+      ..lineTo(top.dx + w, top.dy + h * 1.05)
+      ..quadraticBezierTo(top.dx + w * 0.5, top.dy + h * 0.9, top.dx, top.dy + h)
+      ..close();
+    canvas.save();
+    canvas.clipPath(flag);
+    const rows = 3;
+    const cols = 5;
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        final rect = Rect.fromLTWH(top.dx + c * w / cols, top.dy - h * 0.12 + r * h * 1.2 / rows, w / cols + 0.5, h * 1.2 / rows + 0.5);
+        canvas.drawRect(rect, Paint()..color = (r + c).isEven ? const Color(0xFF1B1B1B) : const Color(0xFFFFFFFF));
+      }
+    }
+    canvas.restore();
+    canvas.drawPath(flag, Paint()..color = const Color(0xFF1B1B1B)..style = PaintingStyle.stroke..strokeWidth = 1.2);
   }
 
   /// Per-theme texture: snow caps, sand grains, rain gloss, water ripples,

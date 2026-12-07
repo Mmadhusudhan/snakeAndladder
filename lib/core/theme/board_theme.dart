@@ -3,6 +3,12 @@ import 'package:material_ui/material_ui.dart';
 /// Ambient effect drawn behind every screen.
 enum ParticleKind { leaves, snow, sand, rain, bubbles }
 
+/// How ladders are built in a world.
+enum LadderStyle { bamboo, ice, rope, steel, coral }
+
+/// What the board frame is made of.
+enum FrameStyle { planks, ice, sandstone, steel, coral }
+
 /// A complete look: board colours, ladders, snakes, background and the
 /// ambient particle effect. Pick one in Settings or on the home screen.
 class BoardTheme {
@@ -35,6 +41,9 @@ class BoardTheme {
     required this.rung,
     required this.snakes,
     this.glow = const Color(0x00000000),
+    this.ladderStyle = LadderStyle.bamboo,
+    this.frameStyle = FrameStyle.planks,
+    this.cellTints = const [],
   });
 
   final String id;
@@ -78,6 +87,13 @@ class BoardTheme {
   /// Soft glow colour layered over the board (e.g. caustics, heat haze).
   final Color glow;
 
+  final LadderStyle ladderStyle;
+  final FrameStyle frameStyle;
+
+  /// Extra cell tints mixed into the checkerboard so each world uses
+  /// several colours (empty = plain two-tone).
+  final List<Color> cellTints;
+
   LinearGradient background(Brightness b) => LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
@@ -119,6 +135,9 @@ class BoardTheme {
       (Color(0xFFD4A017), Color(0xFFFFF1B8)),
       (Color(0xFF8E24AA), Color(0xFFF3C5FF)),
     ],
+    ladderStyle: LadderStyle.bamboo,
+    frameStyle: FrameStyle.planks,
+    cellTints: [Color(0xFFE9F5D0), Color(0xFFF9E7B8), Color(0xFFCDE9D8)],
   );
 
   static const BoardTheme snow = BoardTheme(
@@ -156,6 +175,9 @@ class BoardTheme {
       (Color(0xFFEC407A), Color(0xFFF8BBD0)),
       (Color(0xFF78909C), Color(0xFFCFD8DC)),
     ],
+    ladderStyle: LadderStyle.ice,
+    frameStyle: FrameStyle.ice,
+    cellTints: [Color(0xFFEAF2FF), Color(0xFFDDE8F7), Color(0xFFF4F8FF)],
     glow: Color(0x22FFFFFF),
   );
 
@@ -194,6 +216,9 @@ class BoardTheme {
       (Color(0xFF2E7D32), Color(0xFFC8E6C9)),
       (Color(0xFFB71C1C), Color(0xFFFFCDD2)),
     ],
+    ladderStyle: LadderStyle.rope,
+    frameStyle: FrameStyle.sandstone,
+    cellTints: [Color(0xFFFFE3A8), Color(0xFFF6CF8E), Color(0xFFFFEFC6)],
     glow: Color(0x22FF9A3C),
   );
 
@@ -232,6 +257,9 @@ class BoardTheme {
       (Color(0xFFE53935), Color(0xFFFFCDD2)),
       (Color(0xFF6D4C41), Color(0xFFD7CCC8)),
     ],
+    ladderStyle: LadderStyle.steel,
+    frameStyle: FrameStyle.steel,
+    cellTints: [Color(0xFFDDE6EE), Color(0xFFCAD6E2), Color(0xFFE9EFF4)],
     glow: Color(0x1A9EE6FF),
   );
 
@@ -270,6 +298,9 @@ class BoardTheme {
       (Color(0xFFFFCA28), Color(0xFFFFF3C4)),
       (Color(0xFFEC407A), Color(0xFFF8BBD0)),
     ],
+    ladderStyle: LadderStyle.coral,
+    frameStyle: FrameStyle.coral,
+    cellTints: [Color(0xFFD2F2FF), Color(0xFFBDEAF8), Color(0xFFE3F8FF)],
     glow: Color(0x2A5FE3D0),
   );
 

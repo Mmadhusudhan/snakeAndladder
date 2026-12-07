@@ -8,6 +8,7 @@ class GameRulesConfig {
     this.maxConsecutiveSixes = 3,
     this.diceSides = 6,
     this.turnSeconds = 30,
+    this.duelOnSameCell = true,
   })  : assert(diceSides >= 2),
         assert(maxConsecutiveSixes >= 0),
         assert(turnSeconds >= 0);
@@ -31,6 +32,10 @@ class GameRulesConfig {
   /// (0 disables the countdown).
   final int turnSeconds;
 
+  /// Landing on another player's cell starts a dice duel; ties re-roll and
+  /// the loser is sent back to the start.
+  final bool duelOnSameCell;
+
   static const GameRulesConfig classic = GameRulesConfig();
 
   GameRulesConfig copyWith({
@@ -40,6 +45,7 @@ class GameRulesConfig {
     int? maxConsecutiveSixes,
     int? diceSides,
     int? turnSeconds,
+    bool? duelOnSameCell,
   }) {
     return GameRulesConfig(
       exactRollToWin: exactRollToWin ?? this.exactRollToWin,
@@ -48,6 +54,7 @@ class GameRulesConfig {
       maxConsecutiveSixes: maxConsecutiveSixes ?? this.maxConsecutiveSixes,
       diceSides: diceSides ?? this.diceSides,
       turnSeconds: turnSeconds ?? this.turnSeconds,
+      duelOnSameCell: duelOnSameCell ?? this.duelOnSameCell,
     );
   }
 }

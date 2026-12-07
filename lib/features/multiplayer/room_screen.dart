@@ -107,7 +107,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
                       Text('PLAYERS ${room.seats.length}/${room.maxPlayers}', style: theme.textTheme.labelLarge?.copyWith(color: context.accent, letterSpacing: 2, fontWeight: FontWeight.w900)),
                       const SizedBox(height: 8),
                       for (final s in room.seats)
-                        GlassCard(padding: EdgeInsets.zero,
+                        GlassCard(padding: EdgeInsets.zero, margin: const EdgeInsets.symmetric(vertical: 5),
                           child: ListTile(
                             leading: Container(
                               width: 42,
@@ -122,7 +122,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
                           ),
                         ),
                       for (var i = room.seats.length; i < room.maxPlayers; i++)
-                        GlassCard(padding: EdgeInsets.zero,
+                        GlassCard(padding: EdgeInsets.zero, margin: const EdgeInsets.symmetric(vertical: 5),
                           child: ListTile(
                             leading: const Icon(Icons.hourglass_top_rounded),
                             title: Text('Waiting for player…', style: TextStyle(color: theme.hintColor)),

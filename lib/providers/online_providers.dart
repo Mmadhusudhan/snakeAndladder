@@ -236,12 +236,16 @@ class OnlineGameController extends Notifier<OnlineGameView> {
           break;
         }
         dice.enqueue(move.roll);
+        for (final r in move.duelRolls) {
+          dice.enqueue(r);
+        }
         await engine.rollDice();
         _replayed = move.n + 1;
         if (engine.isDisposed) return;
         // The local rules must agree with the server; if not, trust the server.
+        final expected = move.duelLoser == move.seat ? 0 : move.to;
         final mine = engine.state.players[move.seat].position;
-        if (mine != move.to) _resync(room);
+        if (mine != expected) _resync(room);
       }
       final room = _latest;
       if (room != null && !engine.isDisposed) _syncMeta(room);

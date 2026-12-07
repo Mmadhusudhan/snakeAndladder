@@ -7,6 +7,7 @@ import '../../providers/online_providers.dart';
 import '../game/board/board_widget.dart';
 import '../../core/spacing.dart';
 import '../game/components/cheer_bar.dart';
+import '../game/components/duel_banner.dart';
 import '../game/components/dice_widget.dart';
 import '../game/components/move_log.dart';
 import '../game/components/game_audio_bridge.dart';
@@ -111,6 +112,7 @@ class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen> {
                         ),
                         Positioned(left: 0, right: 0, top: 56, child: TurnBanner(state: game)),
                         CheerBubble(cheer: view.lastCheer),
+                        DuelBanner(state: game),
                       ],
                     ),
             ),

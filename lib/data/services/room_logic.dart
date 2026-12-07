@@ -81,8 +81,9 @@ class RoomLogic {
   }
 
   /// Applies a roll by [actor]. Anyone seated may roll for the current
-  /// player once their deadline has passed.
-  static (OnlineRoom, OnlineMove) roll(OnlineRoom room, {required String actor, required int roll, required DateTime now}) {
+  /// player once their deadline has passed. [nextRoll] supplies dice for a
+  /// duel if one follows the move.
+  static (OnlineRoom, OnlineMove) roll(OnlineRoom room, {required String actor, required int roll, required DateTime now, int Function()? nextRoll}) {
     if (!room.isPlaying) throw StateError('Game is not in progress');
     final mine = room.seatOf(actor);
     if (mine == null) throw StateError('You are not in this room');
@@ -107,7 +108,33 @@ class RoomLogic {
       final res = rules.resolve(from: positions[seat]!, roll: roll);
       positions[seat] = res.finalPosition;
       final extra = res.outcome != MoveOutcome.win && rules.grantsExtraTurn(roll);
-      move = OnlineMove(n: n, seat: seat, roll: roll, from: res.from, landing: res.landing, to: res.finalPosition, outcome: res.outcome.name, extraTurn: extra, auto: auto);
+      // Duel if someone else already stands on the landing cell.
+      int? duelDefender;
+      final duelRolls = <int>[];
+      int? duelLoser;
+      if (room.rules.duelOnSameCell && res.outcome != MoveOutcome.win && res.finalPosition > 0 && nextRoll != null) {
+        for (final s in room.seats) {
+          if (s.seat != seat && !s.forfeited && positions[s.seat] == res.finalPosition) {
+            duelDefender = s.seat;
+            break;
+          }
+        }
+        if (duelDefender != null) {
+          for (var i = 0; i < 20; i++) {
+            final ra = nextRoll();
+            final rd = nextRoll();
+            duelRolls.addAll([ra, rd]);
+            if (ra == rd) continue;
+            duelLoser = ra > rd ? duelDefender : seat;
+            positions[duelLoser] = 0;
+            break;
+          }
+        }
+      }
+      move = OnlineMove(
+        n: n, seat: seat, roll: roll, from: res.from, landing: res.landing, to: res.finalPosition, outcome: res.outcome.name, extraTurn: extra, auto: auto,
+        duelDefender: duelDefender, duelRolls: duelRolls, duelLoser: duelLoser,
+      );
       if (res.outcome == MoveOutcome.win) {
         status = RoomStatus.finished;
         winnerSeat = seat;

@@ -131,12 +131,13 @@ class CharacterPainter extends CustomPainter {
         armL = 0.15 + wave * 0.05;
         armR = -0.15 - wave * 0.05;
       case TokenPose.walking:
-        bob = wave.abs() * 3 * u;
-        lean = 0.12;
-        legL = wave * 0.7;
-        legR = -wave * 0.7;
-        armL = -wave * 0.9;
-        armR = wave * 0.9;
+        bob = wave.abs() * 3.5 * u;
+        lean = 0.16;
+        legL = wave * 0.75;
+        legR = -wave * 0.75;
+        armL = -wave * 1.0;
+        armR = wave * 1.0;
+        headTilt = wave * 0.06;
       case TokenPose.climbing:
         bob = 0;
         legL = 0.5 + wave * 0.45;
@@ -196,14 +197,26 @@ class CharacterPainter extends CustomPainter {
         ..strokeWidth = 11 * u
         ..strokeCap = StrokeCap.round;
       final start = hip + Offset(sideSign * 7 * u, 0);
-      final knee = start + Offset(math.sin(angle) * 16 * u, math.cos(angle) * 16 * u);
-      final foot = knee + Offset(math.sin(angle * 0.5) * 12 * u, 16 * u);
+      // Knee bends forward on the swing; the swinging foot lifts off the ground.
+      final swing = pose == TokenPose.walking ? math.max(0.0, angle) : 0.0;
+      final knee = start + Offset(math.sin(angle) * 16 * u, math.cos(angle) * 16 * u - swing * 4 * u);
+      final foot = knee + Offset(math.sin(angle * 0.5) * 12 * u, 16 * u - swing * 9 * u);
       canvas.drawLine(start, knee, paint..color = outline..strokeWidth = 13 * u);
       canvas.drawLine(knee, foot, paint);
       canvas.drawLine(start, knee, paint..color = dark..strokeWidth = 10 * u);
       canvas.drawLine(knee, foot, paint);
-      // Shoe.
+      // Shoe with a pale sole.
       canvas.drawOval(Rect.fromCenter(center: foot + Offset(3 * u, 2 * u), width: 16 * u, height: 9 * u), Paint()..color = outline);
+      canvas.drawOval(Rect.fromCenter(center: foot + Offset(3 * u, 4.5 * u), width: 15 * u, height: 3.5 * u), Paint()..color = const Color(0xFFEDE3D1));
+    }
+
+    // Dust puffs behind the feet while walking.
+    if (pose == TokenPose.walking) {
+      for (var i = 0; i < 3; i++) {
+        final k = ((t + i / 3) % 1.0);
+        final puff = Offset(-14 * u - k * 22 * u, -2 * u - k * 6 * u);
+        canvas.drawCircle(puff, (2 + 3 * k) * u, Paint()..color = const Color(0xFFE0D3BA).withValues(alpha: 0.45 * (1 - k)));
+      }
     }
 
     leg(legR, 1);
@@ -249,11 +262,17 @@ class CharacterPainter extends CustomPainter {
     canvas.rotate(headTilt);
     canvas.drawCircle(Offset.zero, 17 * u, Paint()..color = outline);
     canvas.drawCircle(Offset.zero, 15.5 * u, Paint()..color = skin);
-    // Eyes.
+    // Eyes (with the odd blink) and rosy cheeks.
     final eyeY = -2 * u;
+    final blink = pose != TokenPose.dizzy && ((t * 3) % 1.0) > 0.93;
     for (final sx in [-5.5, 5.5]) {
-      canvas.drawCircle(Offset(sx * u + 2 * u, eyeY), 2.6 * u, Paint()..color = const Color(0xFF1B1B1B));
-      canvas.drawCircle(Offset(sx * u + 3 * u, eyeY - 1 * u), 0.9 * u, Paint()..color = Colors.white);
+      if (blink) {
+        canvas.drawLine(Offset(sx * u - 0.5 * u, eyeY), Offset(sx * u + 4.5 * u, eyeY), Paint()..color = const Color(0xFF1B1B1B)..strokeWidth = 1.6 * u..strokeCap = StrokeCap.round);
+      } else {
+        canvas.drawCircle(Offset(sx * u + 2 * u, eyeY), 2.6 * u, Paint()..color = const Color(0xFF1B1B1B));
+        canvas.drawCircle(Offset(sx * u + 3 * u, eyeY - 1 * u), 0.9 * u, Paint()..color = Colors.white);
+      }
+      canvas.drawCircle(Offset(sx * u + 2 * u, 3.5 * u), 2.2 * u, Paint()..color = const Color(0xFFFF8A80).withValues(alpha: 0.35));
     }
     // Mouth.
     final mouth = Path();
@@ -265,18 +284,18 @@ class CharacterPainter extends CustomPainter {
       mouth.quadraticBezierTo(2 * u, (pose == TokenPose.cheering ? 11 : 8) * u, 7 * u, 5 * u);
       canvas.drawPath(mouth, Paint()..color = const Color(0xFF7A1F2B)..style = PaintingStyle.stroke..strokeWidth = 2 * u..strokeCap = StrokeCap.round);
     }
-    // Explorer hat in the player's colour.
-    final hat = Path()
-      ..moveTo(-22 * u, -8 * u)
-      ..lineTo(22 * u, -8 * u)
-      ..lineTo(18 * u, -12 * u)
-      ..lineTo(12 * u, -26 * u)
-      ..lineTo(-12 * u, -26 * u)
-      ..lineTo(-18 * u, -12 * u)
+    // Explorer hat: wide curved brim, domed crown, dark band.
+    final brim = Rect.fromCenter(center: Offset(0, -9 * u), width: 50 * u, height: 12 * u);
+    canvas.drawOval(brim.inflate(1.5 * u), Paint()..color = outline);
+    canvas.drawOval(brim, Paint()..shader = LinearGradient(colors: [light, color]).createShader(brim));
+    final crown = Path()
+      ..moveTo(-13 * u, -10 * u)
+      ..cubicTo(-14 * u, -26 * u, 14 * u, -26 * u, 13 * u, -10 * u)
       ..close();
-    canvas.drawPath(hat, Paint()..color = outline..style = PaintingStyle.stroke..strokeWidth = 2.5 * u..strokeJoin = StrokeJoin.round);
-    canvas.drawPath(hat, Paint()..color = color);
-    canvas.drawRect(Rect.fromLTWH(-13 * u, -16 * u, 26 * u, 4 * u), Paint()..color = dark);
+    canvas.drawPath(crown, Paint()..color = outline..style = PaintingStyle.stroke..strokeWidth = 2.5 * u..strokeJoin = StrokeJoin.round);
+    canvas.drawPath(crown, Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [light, color]).createShader(Rect.fromLTWH(-14 * u, -26 * u, 28 * u, 16 * u)));
+    canvas.drawRect(Rect.fromLTWH(-13.5 * u, -15 * u, 27 * u, 4 * u), Paint()..color = dark);
+    canvas.drawCircle(Offset(9 * u, -13 * u), 1.6 * u, Paint()..color = AppColors.gold);
     if (pose == TokenPose.dizzy) {
       // Stars circling the head.
       for (var i = 0; i < 3; i++) {

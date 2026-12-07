@@ -17,6 +17,9 @@ enum GamePhase {
   /// Token sliding down a snake.
   slidingSnake,
 
+  /// Two tokens on one cell: dice duel in progress.
+  dueling,
+
   /// Short pause before the next player's turn.
   switchingTurn,
 
@@ -39,7 +42,47 @@ enum GameEventType {
 
   /// The countdown ran out; the dice were rolled for the player.
   timeout,
+
+  /// One round of a duel (both rolled).
+  duelRoll,
+
+  /// A duel ended; `from` is the loser's cell, `to` their new cell.
+  duel,
   won,
+}
+
+/// A dice duel between the player who just landed and the one already
+/// on that cell. Shown by the UI while [GamePhase.dueling].
+class DuelState {
+  const DuelState({
+    required this.attackerIndex,
+    required this.defenderIndex,
+    this.attackerRoll,
+    this.defenderRoll,
+    this.round = 1,
+    this.loserIndex,
+  });
+
+  final int attackerIndex;
+  final int defenderIndex;
+  final int? attackerRoll;
+  final int? defenderRoll;
+  final int round;
+
+  /// Set once decided.
+  final int? loserIndex;
+
+  bool get isTie => attackerRoll != null && attackerRoll == defenderRoll;
+  bool get isDecided => loserIndex != null;
+
+  DuelState copyWith({int? attackerRoll, int? defenderRoll, int? round, int? loserIndex}) => DuelState(
+        attackerIndex: attackerIndex,
+        defenderIndex: defenderIndex,
+        attackerRoll: attackerRoll ?? this.attackerRoll,
+        defenderRoll: defenderRoll ?? this.defenderRoll,
+        round: round ?? this.round,
+        loserIndex: loserIndex ?? this.loserIndex,
+      );
 }
 
 /// A single thing that happened, used for the log and for sounds later.
@@ -122,6 +165,7 @@ class GameState {
     this.transitionTo,
     this.isPaused = false,
     this.turnDeadline,
+    this.duel,
   })  : stats = stats ?? List.filled(players.length, const PlayerStats()),
         startedAt = startedAt ?? DateTime.now();
 
@@ -159,6 +203,9 @@ class GameState {
 
   /// When the current human's countdown ends (null = no countdown).
   final DateTime? turnDeadline;
+
+  /// The duel in progress, if any.
+  final DuelState? duel;
 
   Player get currentPlayer => players[currentPlayerIndex];
   Player? get winner => winnerIndex == null ? null : players[winnerIndex!];
@@ -207,6 +254,8 @@ class GameState {
     bool? isPaused,
     DateTime? turnDeadline,
     bool clearDeadline = false,
+    DuelState? duel,
+    bool clearDuel = false,
   }) {
     return GameState(
       players: players ?? this.players,
@@ -226,6 +275,7 @@ class GameState {
       transitionTo: clearTransition ? null : (transitionTo ?? this.transitionTo),
       isPaused: isPaused ?? this.isPaused,
       turnDeadline: clearDeadline ? null : (turnDeadline ?? this.turnDeadline),
+      duel: clearDuel ? null : (duel ?? this.duel),
     );
   }
 }

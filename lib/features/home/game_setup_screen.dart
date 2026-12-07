@@ -54,7 +54,7 @@ class GameSetupScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 12),
                   for (final (i, p) in setup.players.indexed)
-                    GlassCard(padding: EdgeInsets.zero,
+                    GlassCard(padding: EdgeInsets.zero, margin: const EdgeInsets.symmetric(vertical: 5),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                         child: Row(
@@ -180,6 +180,12 @@ class GameSetupScreen extends ConsumerWidget {
                         ),
                       ],
                     ),
+                  ),
+                  _RuleSwitch(
+                    title: 'Duel on the same cell',
+                    subtitle: 'Land on a player: both roll, loser goes back to start',
+                    value: rules.duelOnSameCell,
+                    onChanged: (v) => notifier.setRules(rules.copyWith(duelOnSameCell: v)),
                   ),
                   _RuleSwitch(
                     title: 'Need a six to start',

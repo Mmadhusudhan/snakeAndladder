@@ -95,7 +95,12 @@ class RtdbRoomService implements RoomService {
   @override
   Future<void> roll(String roomId) async {
     final value = _rng.nextInt(6) + 1;
-    final room = await _mutate(roomId, (r) => RoomLogic.roll(r, actor: uid, roll: value, now: _now()).$1);
+    // Pre-draw plenty of duel dice so a retried transaction replays the same values.
+    final extra = List.generate(40, (_) => _rng.nextInt(6) + 1);
+    final room = await _mutate(roomId, (r) {
+      var i = 0;
+      return RoomLogic.roll(r, actor: uid, roll: value, now: _now(), nextRoll: () => extra[i++ % extra.length]).$1;
+    });
     if (room.isFinished) await _release(room);
   }
 

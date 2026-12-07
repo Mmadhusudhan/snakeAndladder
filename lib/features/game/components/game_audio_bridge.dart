@@ -35,6 +35,10 @@ class GameAudioMapper {
           out.add(Sfx.blocked);
         case GameEventType.timeout:
           out.add(Sfx.turn);
+        case GameEventType.duelRoll:
+          out.add(Sfx.dice);
+        case GameEventType.duel:
+          out.add(Sfx.win);
         default:
           break;
       }
@@ -66,6 +70,11 @@ String? announcementFor(GameState? prev, GameState next) {
         return '$name wins! Congratulations!';
       case GameEventType.timeout:
         return "Time's up! Rolling for $name.";
+      case GameEventType.duel:
+        return e.message.replaceAll('⚔️', '').trim();
+      case GameEventType.duelRoll:
+        if (e.message.contains('Duel!')) return 'Duel!';
+        break;
       default:
         break;
     }

@@ -27,6 +27,9 @@ class EngineTimings {
     this.maxTransition = const Duration(milliseconds: 2400),
     this.switchTurn = const Duration(milliseconds: 450),
     this.computerThink = const Duration(milliseconds: 900),
+    this.duelIntro = const Duration(milliseconds: 900),
+    this.duelRound = const Duration(milliseconds: 1400),
+    this.duelResult = const Duration(milliseconds: 1500),
   });
 
   final Duration roll;
@@ -44,6 +47,11 @@ class EngineTimings {
   final Duration maxTransition;
   final Duration switchTurn;
   final Duration computerThink;
+
+  /// Duel pacing: intro, each round of rolls, and the verdict.
+  final Duration duelIntro;
+  final Duration duelRound;
+  final Duration duelResult;
 
   /// How long sliding from [from] down to [to] takes.
   Duration snakeDuration(int from, int to) =>
@@ -64,6 +72,9 @@ class EngineTimings {
     ladderPerCell: Duration.zero,
     switchTurn: Duration.zero,
     computerThink: Duration.zero,
+    duelIntro: Duration.zero,
+    duelRound: Duration.zero,
+    duelResult: Duration.zero,
   );
 }
 
@@ -311,6 +322,11 @@ class GameEngine {
         break;
     }
 
+    if (_state.players[playerIndex].position != BoardConstants.finalCell &&
+        !await _duelIfOccupied(playerIndex, gen)) {
+      return false;
+    }
+
     if (_state.players[playerIndex].position == BoardConstants.finalCell) {
       _emit(_state.copyWith(
         phase: GamePhase.completed,
@@ -486,6 +502,65 @@ class GameEngine {
   Future<bool> _wait(Duration d, int gen) async {
     if (d > Duration.zero) await _delay(d);
     return !_disposed && gen == _generation;
+  }
+
+  /// If another player already stands on [attacker]'s cell, they duel: both
+  /// roll, ties re-roll, the loser goes back to the start. Returns false if
+  /// the turn was cancelled mid-duel.
+  Future<bool> _duelIfOccupied(int attacker, int gen) async {
+    if (!rules.config.duelOnSameCell) return true;
+    final cell = _state.players[attacker].position;
+    if (cell <= BoardConstants.startCell || cell >= BoardConstants.finalCell) return true;
+    final defender = _state.players.indexWhere(
+      (p) => p.position == cell && !p.forfeited && _state.players.indexOf(p) != attacker,
+    );
+    if (defender < 0) return true;
+    final a = _state.players[attacker];
+    final d = _state.players[defender];
+    var duel = DuelState(attackerIndex: attacker, defenderIndex: defender);
+    _emit(_state.copyWith(
+      phase: GamePhase.dueling,
+      duel: duel,
+      events: _append(GameEvent(
+        type: GameEventType.duelRoll,
+        playerIndex: attacker,
+        message: '⚔️ ${a.name} landed on ${d.name}! Duel!',
+      )),
+    ));
+    if (!await _wait(timings.duelIntro, gen)) return false;
+    for (var round = 1; round <= 20; round++) {
+      final ra = _dice.roll();
+      final rd = _dice.roll();
+      duel = duel.copyWith(attackerRoll: ra, defenderRoll: rd, round: round);
+      _emit(_state.copyWith(
+        duel: duel,
+        events: _append(GameEvent(
+          type: GameEventType.duelRoll,
+          playerIndex: attacker,
+          message: ra == rd ? '⚔️ ${a.name} $ra vs ${d.name} $rd — tie, roll again!' : '⚔️ ${a.name} $ra vs ${d.name} $rd',
+        )),
+      ));
+      if (!await _wait(timings.duelRound, gen)) return false;
+      if (ra == rd) continue;
+      final loser = ra > rd ? defender : attacker;
+      final winner = loser == attacker ? defender : attacker;
+      duel = duel.copyWith(loserIndex: loser);
+      _emit(_state.copyWith(
+        duel: duel,
+        players: _withPosition(loser, BoardConstants.startCell),
+        events: _append(GameEvent(
+          type: GameEventType.duel,
+          playerIndex: winner,
+          from: cell,
+          to: BoardConstants.startCell,
+          message: '⚔️ ${_state.players[winner].name} wins the duel! ${_state.players[loser].name} goes back to start',
+        )),
+      ));
+      if (!await _wait(timings.duelResult, gen)) return false;
+      break;
+    }
+    _emit(_state.copyWith(clearDuel: true));
+    return true;
   }
 
   /// Rolls for [player]. Humans and normal bots use the dice as is. A hard

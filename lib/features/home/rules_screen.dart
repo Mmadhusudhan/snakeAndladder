@@ -14,6 +14,7 @@ class RulesScreen extends StatelessWidget {
     ('🎲', 'Rolling', 'Tap the dice (or press Space / Enter on a keyboard) on your turn and move forward that many cells. The board zigzags: left to right, then right to left, all the way up.'),
     ('🪜', 'Ladders', 'Stop at the foot of a ladder and you climb to its top straight away.'),
     ('🐍', 'Snakes', 'Stop on a snake\'s head and it swallows you down to its tail.'),
+    ('⚔️', 'Duels', 'Land on a cell where another player stands and you duel: both roll, ties roll again, and the loser goes back to the start. Can be switched off in setup.'),
     ('⏰', 'Turn timer', 'Each turn has a countdown (30 seconds by default, adjustable or off in setup). When it runs out the dice are rolled for you.'),
     ('6️⃣', 'Sixes', 'A six gives you another turn. Three sixes in a row and your turn is forfeited (no move on the third six).'),
     ('🏁', 'Finishing', 'By default you need the exact number to land on 100; a bigger roll means you stay put. Practice mode relaxes this rule.'),
@@ -36,7 +37,7 @@ class RulesScreen extends StatelessWidget {
                 separatorBuilder: (_, _) => const SizedBox(height: 10),
                 itemBuilder: (_, i) {
                   final (emoji, title, body) = sections[i];
-                  return GlassCard(padding: EdgeInsets.zero,
+                  return GlassCard(padding: EdgeInsets.zero, margin: const EdgeInsets.symmetric(vertical: 5),
                     child: Padding(
                       padding: const EdgeInsets.all(14),
                       child: Row(

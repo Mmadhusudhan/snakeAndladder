@@ -8,6 +8,7 @@ import '../board/board_widget.dart';
 import '../../../core/spacing.dart';
 import '../../../providers/cheer_providers.dart';
 import '../components/cheer_bar.dart';
+import '../components/duel_banner.dart';
 import '../components/dice_widget.dart';
 import '../components/move_log.dart';
 import '../components/game_audio_bridge.dart';
@@ -161,6 +162,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                     child: TurnBanner(state: state),
                   ),
                   CheerBubble(cheer: ref.watch(localCheerFeedProvider)),
+                  DuelBanner(state: state),
                 ],
               ),
             ),
