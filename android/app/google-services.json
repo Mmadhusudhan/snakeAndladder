@@ -1,6 +1,7 @@
 {
   "project_info": {
     "project_number": "214273362799",
+    "firebase_url": "https://car-game-e403f-default-rtdb.asia-southeast1.firebasedatabase.app",
     "project_id": "car-game-e403f",
     "storage_bucket": "car-game-e403f.firebasestorage.app"
   },
@@ -12,7 +13,20 @@
           "package_name": "in.nextaqua.snakes_ladders"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "214273362799-f6qj04762j99kvoliqlk16jnj6vihrgq.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "in.nextaqua.snakes_ladders",
+            "certificate_hash": "98c3ebe027835c174416dc97870ecabf6fa16504"
+          }
+        },
+        {
+          "client_id": "214273362799-rdliabch4q852clufil0tf2m4c7agpbc.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCMJyb25Q9M_WeW11brJqHN5fFMZPqIics"
@@ -20,7 +34,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "214273362799-rdliabch4q852clufil0tf2m4c7agpbc.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "214273362799-io43felfb25gajkdgobe20q1t6c4vnv9.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "in.nextaqua.snakesLadders"
+              }
+            }
+          ]
         }
       }
     }

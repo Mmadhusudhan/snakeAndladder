@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart' as fb;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:google_sign_in/google_sign_in.dart';
 
+import '../../firebase_google_client.dart';
 import '../models/app_user.dart';
 
 /// Thrown when sign-in fails for a reason worth showing to the player.
@@ -145,7 +146,11 @@ class FirebaseAuthService implements AuthService {
             : await _auth.signInWithPopup(provider);
       } else {
         if (!_googleReady) {
-          await _google.initialize();
+          // Android needs the project's web client id to get an ID token that
+          // Firebase accepts; iOS reads its own id from GoogleService-Info.plist.
+          await _google.initialize(
+            serverClientId: kGoogleServerClientId.isEmpty ? null : kGoogleServerClientId,
+          );
           _googleReady = true;
         }
         final account = await _google.authenticate();
