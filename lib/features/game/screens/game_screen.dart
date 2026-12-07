@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../providers/app_providers.dart';
 import '../../../providers/game_providers.dart';
 import '../board/board_widget.dart';
@@ -14,6 +13,8 @@ import '../components/turn_banner.dart';
 import '../models/game_state.dart';
 import 'game_result_screen.dart';
 import '../../../core/widgets/themed_background.dart';
+import '../../../core/widgets/game_ui.dart';
+import '../../../core/theme/app_theme.dart';
 
 /// The playable board screen. Works in portrait (board on top, controls
 /// below) and landscape / desktop (board left, controls right).
@@ -41,7 +42,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
           children: [
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton.icon(
+              child: GlassButton.icon(
                 onPressed: () => Navigator.pop(context, 'resume'),
                 icon: const Icon(Icons.play_arrow_rounded),
                 label: const Text('Resume'),
@@ -50,7 +51,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
             const SizedBox(height: 10),
             SizedBox(
               width: double.infinity,
-              child: OutlinedButton.icon(
+              child: GlassButton.icon(primary: false, 
                 onPressed: () => Navigator.pop(context, 'restart'),
                 icon: const Icon(Icons.refresh_rounded),
                 label: const Text('Restart'),
@@ -59,7 +60,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
             const SizedBox(height: 10),
             SizedBox(
               width: double.infinity,
-              child: OutlinedButton.icon(
+              child: GlassButton.icon(primary: false, 
                 onPressed: () => Navigator.pop(context, 'quit'),
                 icon: const Icon(Icons.home_rounded),
                 label: const Text('Quit to home'),
@@ -171,14 +172,14 @@ class _GameScreenState extends ConsumerState<GameScreen> {
           IconButton(
             tooltip: 'Pause',
             onPressed: _showPause,
-            icon: const Icon(Icons.pause_circle_filled_rounded, color: AppColors.gold, size: 30),
+            icon: Icon(Icons.pause_circle_filled_rounded, color: context.accent, size: 30),
           ),
-          const Expanded(
+          Expanded(
             child: Text(
               'SNAKES & LADDERS',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: AppColors.gold,
+                color: context.accent,
                 fontWeight: FontWeight.w900,
                 fontSize: 18,
                 letterSpacing: 2,
@@ -191,7 +192,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
               _resultShown = false;
               ref.read(gameControllerProvider.notifier).restart();
             },
-            icon: const Icon(Icons.refresh_rounded, color: AppColors.gold, size: 28),
+            icon: Icon(Icons.refresh_rounded, color: context.accent, size: 28),
           ),
         ],
       ),

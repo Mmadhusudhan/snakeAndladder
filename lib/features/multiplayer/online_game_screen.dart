@@ -14,6 +14,8 @@ import '../game/models/board_config.dart';
 import '../game/models/game_state.dart';
 import '../game/screens/game_result_screen.dart';
 import '../../core/widgets/themed_background.dart';
+import '../../core/widgets/game_ui.dart';
+import '../../core/theme/app_theme.dart';
 
 /// The online match: same board and animations as local play, but every
 /// roll is decided by the server and replayed here.
@@ -44,7 +46,7 @@ class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen> {
                 content: const Text('Leaving counts as a loss and the others play on.'),
                 actions: [
                   TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Stay')),
-                  ElevatedButton(onPressed: () => Navigator.pop(context, true), child: const Text('Leave')),
+                  GlassButton(onPressed: () => Navigator.pop(context, true), child: const Text('Leave')),
                 ],
               ),
             ) ==
@@ -93,7 +95,7 @@ class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen> {
           body: ThemedBackground(
             child: SafeArea(
               child: room == null || game == null
-                  ? const Center(child: CircularProgressIndicator(color: AppColors.gold))
+                  ? Center(child: CircularProgressIndicator(color: context.accent))
                   : Stack(
                       children: [
                         GameAudioBridge(state: game),
@@ -122,12 +124,12 @@ class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen> {
           IconButton(
             tooltip: 'Leave',
             onPressed: _confirmLeave,
-            icon: const Icon(Icons.exit_to_app_rounded, color: AppColors.gold, size: 28),
+            icon: Icon(Icons.exit_to_app_rounded, color: context.accent, size: 28),
           ),
           Expanded(
             child: Column(
               children: [
-                const Text('ONLINE MATCH', textAlign: TextAlign.center, style: TextStyle(color: AppColors.gold, fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 2)),
+                Text('ONLINE MATCH', textAlign: TextAlign.center, style: TextStyle(color: context.accent, fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 2)),
                 Text('Room ${room.code}', style: const TextStyle(fontSize: 11, color: Colors.white70)),
               ],
             ),
@@ -230,15 +232,15 @@ class _Countdown extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
-        color: (urgent ? AppColors.sunset : AppColors.gold).withValues(alpha: active ? 0.2 : 0.08),
-        border: Border.all(color: urgent ? AppColors.sunset : AppColors.gold),
+        color: (urgent ? AppColors.sunset : context.accent).withValues(alpha: active ? 0.2 : 0.08),
+        border: Border.all(color: urgent ? AppColors.sunset : context.accent),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.timer_rounded, size: 16, color: urgent ? AppColors.sunset : AppColors.gold),
+          Icon(Icons.timer_rounded, size: 16, color: urgent ? AppColors.sunset : context.accent),
           const SizedBox(width: 4),
-          Text(active ? '${seconds}s' : '—', style: TextStyle(fontWeight: FontWeight.w800, color: urgent ? AppColors.sunset : AppColors.gold)),
+          Text(active ? '${seconds}s' : '—', style: TextStyle(fontWeight: FontWeight.w800, color: urgent ? AppColors.sunset : context.accent)),
         ],
       ),
     );

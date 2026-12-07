@@ -6,6 +6,9 @@ import '../../data/models/match_record.dart';
 import '../../providers/app_providers.dart';
 import '../../providers/game_providers.dart';
 import '../../core/widgets/themed_background.dart';
+import '../../core/widgets/game_ui.dart';
+import '../../core/responsive.dart';
+import '../../core/theme/app_theme.dart';
 
 /// The signed-in player's finished matches, newest first.
 class HistoryScreen extends ConsumerWidget {
@@ -37,16 +40,14 @@ class HistoryScreen extends ConsumerWidget {
       body: ThemedBackground(
         child: SafeArea(
           child: history.when(
-            loading: () => const Center(child: CircularProgressIndicator(color: AppColors.gold)),
+            loading: () => Center(child: CircularProgressIndicator(color: context.accent)),
             error: (e, _) => Center(child: Text('Could not load history: $e')),
             data: (matches) => matches.isEmpty
                 ? Center(
                     child: Text('No games yet. Go roll some dice!', style: theme.textTheme.titleMedium),
                   )
                 : Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 560),
-                      child: ListView.builder(
+                    child: ResponsiveCenter(maxWidth: 560, child: ListView.builder(
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                         itemCount: matches.length,
                         itemBuilder: (_, i) => _MatchTile(match: matches[i]),
@@ -70,13 +71,13 @@ class _MatchTile extends StatelessWidget {
     final theme = Theme.of(context);
     final winner = match.winner;
     final won = match.iWon;
-    final color = match.myIndex == null ? AppColors.gold : (won ? AppColors.jungleLight : AppColors.sunset);
+    final color = match.myIndex == null ? context.accent : (won ? AppColors.jungleLight : AppColors.sunset);
     final headline = match.myIndex == null
         ? '${winner.avatar} ${winner.name} won'
         : won
             ? '🏆 You won'
             : '${winner.avatar} ${winner.name} beat you';
-    return Card(
+    return GlassCard(padding: EdgeInsets.zero,
       margin: const EdgeInsets.symmetric(vertical: 6),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),

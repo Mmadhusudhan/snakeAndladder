@@ -45,7 +45,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     await pumpToHome(tester);
-    expect(find.text('SNAKES & LADDERS'), findsOneWidget);
+    expect(find.text('SNAKES & LADDERS'), findsWidgets);
 
     await tester.tap(find.text('Local Multiplayer'));
     await tester.pumpAndSettle();

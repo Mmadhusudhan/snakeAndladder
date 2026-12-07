@@ -121,10 +121,24 @@ waiting ──roll──▶ rolling ──▶ moving ──┬──▶ climbing
   (facing the direction of the row), climb ladders hand over hand, flail
   while sliding down a snake, see stars when they land dizzy, and cheer on
   a six or a win.
+- **Glass UI kit** (`lib/core/widgets/game_ui.dart`): `GlassCard`
+  (blurred backdrop, translucent gradient fill, edge highlight, optional
+  glow), `GlassButton` (glossy accent pill or glass pill; drop-in for the
+  Material buttons app-wide), `BouncyTap` (elastic press/hover scale, mouse
+  cursor on web) and `OutlinedTitle` (thick-outlined playful heading).
+  Material cards, chips, inputs, switches and segmented buttons are themed
+  to match.
+- **Light mode** uses saturated world gradients with a per-world
+  `accentInk` for text and icons; `context.accent` returns the bright accent
+  on dark and the ink on light. A test checks WCAG-style contrast for every
+  world.
+- **Responsive**: `Responsive` size classes (compact < 600, medium < 1024,
+  expanded) and `ResponsiveCenter` cap content width on tablets and the
+  web; the home screen switches to a two-column mode grid on wide screens
+  and the game screen puts the panel beside the board in landscape.
 - **Typography & motion**: Fredoka display + Nunito body (bundled in
-  `assets/google_fonts/`, no network), glass panels, glowing gradient mode
-  cards with press feedback, an animated hero on the home screen, and a
-  shared fade/rise page transition (`AppRoute`).
+  `assets/google_fonts/`, no network), an animated hero on the home screen,
+  and a shared fade/rise page transition (`AppRoute`).
 - Perpetual loops (particles, idle cycles, hero) are governed by
   `LiveAnimations.enabled`, which tests switch off so `pumpAndSettle` works;
   tests also set `AppTheme.fontsEnabled = false`.
@@ -379,6 +393,7 @@ test/game_engine_test.dart      state machine, locking, pause, reset, auto-play,
 test/dice_cube_math_test.dart   face normals, target orientations, spin maths
 test/dice_widget_test.dart      dice lands on the rolled value, incl. long frames
 test/theme_visuals_test.dart    world themes, ambient/character painters, theme switching from home
+test/ui_kit_test.dart           size classes, responsive centring, light-mode contrast per world, glass buttons/cards
 test/settings_audio_test.dart   sound mapping, settings persistence/audio sync, onboarding and settings flows
 test/online_test.dart           scripted replay, snapshots, forfeits, room parsing, local room service, controller sync
 test/online_flow_test.dart      lobby -> room -> bot joins -> start -> roll -> bot replies -> leave

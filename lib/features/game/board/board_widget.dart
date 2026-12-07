@@ -202,7 +202,7 @@ class _BoardWidgetState extends State<BoardWidget>
         ? s.events[s.events.length - 2].type
         : null;
     final (int cell, Color color, int sparkles) = switch (e.type) {
-      GameEventType.moved => (e.to!, AppColors.gold, 0),
+      GameEventType.moved => (e.to!, context.accent, 0),
       GameEventType.snake => (e.from!, AppColors.sunset, 10),
       GameEventType.ladder => (e.from!, AppColors.jungleLight, 8),
       GameEventType.landed => (
@@ -212,8 +212,8 @@ class _BoardWidgetState extends State<BoardWidget>
             : AppColors.jungleLight,
         6,
       ),
-      GameEventType.won => (e.to!, AppColors.gold, 14),
-      _ => (-1, AppColors.gold, 0),
+      GameEventType.won => (e.to!, context.accent, 14),
+      _ => (-1, context.accent, 0),
     };
     if (cell < 0) return null;
     return CellEffect(

@@ -5,6 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../models/bot_personality.dart';
 import '../models/game_state.dart';
 import '../models/player.dart';
+import '../../../core/theme/app_theme.dart';
 
 /// Shows every player, their position and whose turn it is.
 class PlayerPanel extends StatelessWidget {
@@ -86,11 +87,11 @@ class _PlayerCard extends StatelessWidget {
             : (isDark ? Colors.white : Colors.black).withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: isCurrent ? AppColors.gold : color.withValues(alpha: 0.5),
+          color: isCurrent ? context.accent : color.withValues(alpha: 0.5),
           width: isCurrent ? 2.5 : 1.5,
         ),
         boxShadow: isCurrent
-            ? [BoxShadow(color: AppColors.gold.withValues(alpha: 0.35), blurRadius: 16)]
+            ? [BoxShadow(color: context.accent.withValues(alpha: 0.35), blurRadius: 16)]
             : null,
       ),
       child: compact ? _buildCompact(theme, color, positionText) : _buildFull(theme, color, positionText),
@@ -215,7 +216,10 @@ class EventBanner extends StatelessWidget {
       if (p.isComputer) return '${p.name} is thinking…';
       return '${p.possessive} turn — roll the dice!';
     }
-    if (state.phase == GamePhase.rolling) return '${state.currentPlayer.name} is rolling…';
+    if (state.phase == GamePhase.rolling) {
+      final p = state.currentPlayer;
+      return p.name.trim().toLowerCase() == 'you' ? 'You are rolling…' : '${p.name} is rolling…';
+    }
     return e?.message ?? '';
   }
 

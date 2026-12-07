@@ -2,8 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/services/audio_service.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../providers/settings_providers.dart';
+import '../../../core/widgets/game_ui.dart';
+import '../../../core/theme/app_theme.dart';
 
 /// The roll button. Pulses gently while it is the human's turn and gives a
 /// press-down squash on tap.
@@ -70,7 +71,7 @@ class _RollButtonState extends ConsumerState<RollButton>
               boxShadow: widget.enabled
                   ? [
                       BoxShadow(
-                        color: AppColors.gold.withValues(alpha: 0.25 + 0.4 * p),
+                        color: context.accent.withValues(alpha: 0.25 + 0.4 * p),
                         blurRadius: 14 + 10 * p,
                         spreadRadius: 1 + 2 * p,
                       ),
@@ -88,7 +89,7 @@ class _RollButtonState extends ConsumerState<RollButton>
         child: AnimatedOpacity(
           duration: const Duration(milliseconds: 200),
           opacity: widget.enabled ? 1 : 0.55,
-          child: ElevatedButton.icon(
+          child: GlassButton.icon(
             onPressed: widget.enabled
                 ? () {
                     ref.read(audioServiceProvider).play(Sfx.click);

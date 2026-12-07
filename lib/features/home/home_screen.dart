@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/live_animations.dart';
+import '../../core/responsive.dart';
 import '../../core/services/audio_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/board_theme.dart';
+import '../../core/widgets/game_ui.dart';
 import '../../core/widgets/themed_background.dart';
 import '../../providers/app_providers.dart';
 import '../../providers/game_providers.dart';
@@ -58,27 +60,12 @@ class HomeScreen extends ConsumerWidget {
               Center(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(24, 72, 24, 24),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 440),
-                    child: Column(
+                  child: ResponsiveCenter(maxWidth: 440, wideMaxWidth: 820, child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const _Hero(),
                         const SizedBox(height: 8),
-                        Text(
-                          'SNAKES & LADDERS',
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.displaySmall?.copyWith(
-                            color: board.accent,
-                            letterSpacing: 2,
-                            shadows: [
-                              Shadow(
-                                color: board.accent.withValues(alpha: 0.6),
-                                blurRadius: 24,
-                              ),
-                            ],
-                          ),
-                        ),
+                        const OutlinedTitle('SNAKES & LADDERS', fontSize: 36),
                         Text(
                           '${board.name} Edition',
                           style: theme.textTheme.titleMedium?.copyWith(
@@ -89,20 +76,28 @@ class HomeScreen extends ConsumerWidget {
                         const SizedBox(height: 18),
                         const ThemeSwitcher(),
                         const SizedBox(height: 22),
-                        _ModeButton(
+                        LayoutBuilder(
+                          builder: (context, c) {
+                            final twoCols = c.maxWidth >= 640;
+                            final w = twoCols ? (c.maxWidth - 12) / 2 : c.maxWidth;
+                            return Wrap(
+                              spacing: 12,
+                              children: [
+                                for (final b in [
+                                  _ModeButton(
                           icon: Icons.smart_toy_rounded,
                           title: 'Play vs Computer',
                           subtitle: 'You against up to 3 bots',
                           onTap: () => _open(context, ref, GameMode.vsComputer),
                         ),
-                        _ModeButton(
+                                  _ModeButton(
                           icon: Icons.groups_rounded,
                           title: 'Local Multiplayer',
                           subtitle: '2 - 4 players on one device',
                           onTap: () =>
                               _open(context, ref, GameMode.localMultiplayer),
                         ),
-                        _ModeButton(
+                                  _ModeButton(
                           icon: Icons.public_rounded,
                           title: 'Play Online',
                           subtitle: 'Quick match or private room with a code',
@@ -115,22 +110,28 @@ class HomeScreen extends ConsumerWidget {
                             );
                           },
                         ),
-                        _ModeButton(
+                                  _ModeButton(
                           icon: Icons.school_rounded,
                           title: 'Practice',
                           subtitle: 'Relaxed rules, no exact roll needed',
                           onTap: () => _open(context, ref, GameMode.practice),
+                        ),
+                                ])
+                                  SizedBox(width: w, child: b),
+                              ],
+                            );
+                          },
                         ),
                         const SizedBox(height: 16),
                         TextButton.icon(
                           onPressed: () => showRulesDialog(context),
                           icon: Icon(
                             Icons.help_outline_rounded,
-                            color: board.accent,
+                            color: context.accent,
                           ),
                           label: Text(
                             'How to play',
-                            style: TextStyle(color: board.accent),
+                            style: TextStyle(color: context.accent),
                           ),
                         ),
                       ],
@@ -225,8 +226,8 @@ class _HeroState extends State<_Hero> with SingleTickerProviderStateMixin {
                   shape: BoxShape.circle,
                   gradient: RadialGradient(
                     colors: [
-                      board.accent.withValues(alpha: 0.35),
-                      board.accent.withValues(alpha: 0),
+                      context.accent.withValues(alpha: 0.35),
+                      context.accent.withValues(alpha: 0),
                     ],
                   ),
                 ),
@@ -244,10 +245,10 @@ class _HeroState extends State<_Hero> with SingleTickerProviderStateMixin {
                         board.surface,
                       ],
                     ),
-                    border: Border.all(color: board.accent, width: 4),
+                    border: Border.all(color: context.accent, width: 4),
                     boxShadow: [
                       BoxShadow(
-                        color: board.accent.withValues(alpha: 0.45),
+                        color: context.accent.withValues(alpha: 0.45),
                         blurRadius: 30,
                       ),
                     ],
@@ -365,20 +366,19 @@ class _RoundIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final board = context.boardTheme;
     return Tooltip(
       message: tooltip,
       child: Material(
         color: Colors.white.withValues(alpha: 0.08),
         shape: CircleBorder(
-          side: BorderSide(color: board.accent.withValues(alpha: 0.6)),
+          side: BorderSide(color: context.accent.withValues(alpha: 0.6)),
         ),
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.all(10),
-            child: Icon(icon, color: board.accent, size: 26),
+            child: Icon(icon, color: context.accent, size: 26),
           ),
         ),
       ),
@@ -413,7 +413,7 @@ class _ProfileChip extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(30),
-            border: Border.all(color: board.accent.withValues(alpha: 0.6)),
+            border: Border.all(color: context.accent.withValues(alpha: 0.6)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -500,7 +500,7 @@ class _ModeButtonState extends State<_ModeButton> {
                 end: Alignment.bottomRight,
               ),
               border: Border.all(
-                color: board.accent.withValues(alpha: 0.7),
+                color: context.accent.withValues(alpha: 0.7),
                 width: 1.5,
               ),
               boxShadow: [
@@ -510,7 +510,7 @@ class _ModeButtonState extends State<_ModeButton> {
                   offset: const Offset(0, 6),
                 ),
                 BoxShadow(
-                  color: board.accent.withValues(alpha: 0.12),
+                  color: context.accent.withValues(alpha: 0.12),
                   blurRadius: 20,
                 ),
               ],
@@ -523,11 +523,11 @@ class _ModeButtonState extends State<_ModeButton> {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: LinearGradient(
-                      colors: [board.accent, board.accentDark],
+                      colors: [context.accent, board.accentDark],
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: board.accent.withValues(alpha: 0.5),
+                        color: context.accent.withValues(alpha: 0.5),
                         blurRadius: 12,
                       ),
                     ],
@@ -554,7 +554,7 @@ class _ModeButtonState extends State<_ModeButton> {
                     ],
                   ),
                 ),
-                Icon(Icons.chevron_right_rounded, color: board.accent),
+                Icon(Icons.chevron_right_rounded, color: context.accent),
               ],
             ),
           ),

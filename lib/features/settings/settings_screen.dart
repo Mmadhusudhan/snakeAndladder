@@ -2,13 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/services/audio_service.dart';
-import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/board_theme.dart';
 import '../../core/widgets/themed_background.dart';
 import '../../providers/settings_providers.dart';
 import '../home/rules_screen.dart';
 import '../onboarding/onboarding_screen.dart';
+import '../../core/widgets/game_ui.dart';
+import '../../core/responsive.dart';
 
 /// Sound, music, vibration, theme, rules and tutorial.
 class SettingsScreen extends ConsumerWidget {
@@ -27,9 +28,7 @@ class SettingsScreen extends ConsumerWidget {
       body: ThemedBackground(
         child: SafeArea(
           child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 520),
-              child: ListView(
+            child: ResponsiveCenter(maxWidth: 520, child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
                 children: [
                   _Section('Audio'),
@@ -87,18 +86,18 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 24),
                   _Section('Help'),
-                  Card(
+                  GlassCard(padding: EdgeInsets.zero,
                     child: Column(
                       children: [
                         ListTile(
-                          leading: const Icon(Icons.menu_book_rounded, color: AppColors.gold),
+                          leading: Icon(Icons.menu_book_rounded, color: context.accent),
                           title: const Text('How to play', style: TextStyle(fontWeight: FontWeight.w700)),
                           trailing: const Icon(Icons.chevron_right_rounded),
                           onTap: () => Navigator.of(context).push(AppRoute(builder: (_) => const RulesScreen())),
                         ),
                         const Divider(height: 1),
                         ListTile(
-                          leading: const Icon(Icons.replay_rounded, color: AppColors.gold),
+                          leading: Icon(Icons.replay_rounded, color: context.accent),
                           title: const Text('Replay the intro', style: TextStyle(fontWeight: FontWeight.w700)),
                           trailing: const Icon(Icons.chevron_right_rounded),
                           onTap: () => Navigator.of(context).push(
@@ -199,7 +198,7 @@ class _Section extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: 8, top: 8),
         child: Text(
           text.toUpperCase(),
-          style: Theme.of(context).textTheme.labelLarge?.copyWith(color: AppColors.gold, fontWeight: FontWeight.w900, letterSpacing: 2),
+          style: Theme.of(context).textTheme.labelLarge?.copyWith(color: context.accent, fontWeight: FontWeight.w900, letterSpacing: 2),
         ),
       );
 }
@@ -214,14 +213,14 @@ class _Switch extends StatelessWidget {
   final ValueChanged<bool> onChanged;
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => GlassCard(padding: EdgeInsets.zero,
         margin: const EdgeInsets.symmetric(vertical: 4),
         child: SwitchListTile.adaptive(
-          secondary: Icon(icon, color: AppColors.gold),
+          secondary: Icon(icon, color: context.accent),
           title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
           subtitle: Text(subtitle),
           value: value,
-          activeThumbColor: AppColors.gold,
+          activeThumbColor: Theme.of(context).colorScheme.primary,
           onChanged: onChanged,
         ),
       );

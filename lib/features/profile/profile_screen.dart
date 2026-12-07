@@ -8,6 +8,8 @@ import '../../providers/app_providers.dart';
 import '../authentication/login_screen.dart';
 import 'history_screen.dart';
 import '../../core/widgets/themed_background.dart';
+import '../../core/widgets/game_ui.dart';
+import '../../core/responsive.dart';
 
 /// Name, avatar, lifetime stats, history link and sign-out.
 class ProfileScreen extends ConsumerWidget {
@@ -30,7 +32,7 @@ class ProfileScreen extends ConsumerWidget {
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-          ElevatedButton(onPressed: () => Navigator.pop(context, controller.text), child: const Text('Save')),
+          GlassButton(onPressed: () => Navigator.pop(context, controller.text), child: const Text('Save')),
         ],
       ),
     );
@@ -51,11 +53,9 @@ class ProfileScreen extends ConsumerWidget {
       body: ThemedBackground(
         child: SafeArea(
           child: profile == null
-              ? const Center(child: CircularProgressIndicator(color: AppColors.gold))
+              ? Center(child: CircularProgressIndicator(color: context.accent))
               : Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 520),
-                    child: ListView(
+                  child: ResponsiveCenter(maxWidth: 520, child: ListView(
                       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
                       children: [
                         Center(
@@ -71,7 +71,7 @@ class ProfileScreen extends ConsumerWidget {
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 gradient: const RadialGradient(colors: [AppColors.jungleLight, AppColors.jungleDark]),
-                                border: Border.all(color: AppColors.gold, width: 4),
+                                border: Border.all(color: context.accent, width: 4),
                               ),
                               alignment: Alignment.center,
                               child: Text(profile.avatar, style: const TextStyle(fontSize: 54)),
@@ -82,7 +82,7 @@ class ProfileScreen extends ConsumerWidget {
                         Center(
                           child: TextButton.icon(
                             onPressed: () => _rename(context, ref, profile),
-                            icon: const Icon(Icons.edit_rounded, size: 18, color: AppColors.gold),
+                            icon: Icon(Icons.edit_rounded, size: 18, color: context.accent),
                             label: Text(
                               profile.displayName,
                               style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900),
@@ -102,14 +102,14 @@ class ProfileScreen extends ConsumerWidget {
                         const SizedBox(height: 24),
                         _StatsGrid(stats: profile.stats),
                         const SizedBox(height: 20),
-                        OutlinedButton.icon(
+                        GlassButton.icon(primary: false, 
                           onPressed: () => Navigator.of(context).push(AppRoute(builder: (_) => const HistoryScreen())),
                           icon: const Icon(Icons.history_rounded),
                           label: const Text('Game history'),
                         ),
                         const SizedBox(height: 10),
                         if (profile.isGuest && ref.read(authServiceProvider).supportsGoogle)
-                          ElevatedButton.icon(
+                          GlassButton.icon(
                             onPressed: () async {
                               final ok = await ref.read(authControllerProvider.notifier).signInWithGoogle();
                               if (!context.mounted) return;
@@ -174,13 +174,13 @@ class _StatsGrid extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.07),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.gold.withValues(alpha: 0.35)),
+              border: Border.all(color: context.accent.withValues(alpha: 0.35)),
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 FittedBox(
-                  child: Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.gold)),
+                  child: Text(value, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: context.accent)),
                 ),
                 Text(label, style: Theme.of(context).textTheme.labelSmall),
               ],

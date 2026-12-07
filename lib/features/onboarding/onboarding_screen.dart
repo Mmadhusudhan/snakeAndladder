@@ -8,6 +8,7 @@ import '../../providers/settings_providers.dart';
 import '../authentication/login_screen.dart';
 import '../home/home_screen.dart';
 import '../../core/widgets/themed_background.dart';
+import '../../core/widgets/game_ui.dart';
 
 /// Three-page introduction shown on first launch (and replayable).
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -63,7 +64,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 alignment: Alignment.topRight,
                 child: TextButton(
                   onPressed: _finish,
-                  child: const Text('Skip', style: TextStyle(color: AppColors.gold, fontWeight: FontWeight.w700)),
+                  child: Text('Skip', style: TextStyle(color: context.accent, fontWeight: FontWeight.w700)),
                 ),
               ),
               Expanded(
@@ -90,15 +91,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 gradient: const RadialGradient(colors: [AppColors.jungleLight, AppColors.jungleMid, AppColors.jungleDark]),
-                                border: Border.all(color: AppColors.gold, width: 4),
-                                boxShadow: [BoxShadow(color: AppColors.gold.withValues(alpha: 0.35), blurRadius: 30)],
+                                border: Border.all(color: context.accent, width: 4),
+                                boxShadow: [BoxShadow(color: context.accent.withValues(alpha: 0.35), blurRadius: 30)],
                               ),
                               alignment: Alignment.center,
                               child: Text(p.emoji, style: const TextStyle(fontSize: 72)),
                             ),
                           ),
                           const SizedBox(height: 32),
-                          Text(p.title, textAlign: TextAlign.center, style: theme.textTheme.headlineMedium?.copyWith(color: AppColors.gold, fontWeight: FontWeight.w900)),
+                          Text(p.title, textAlign: TextAlign.center, style: theme.textTheme.headlineMedium?.copyWith(color: context.accent, fontWeight: FontWeight.w900)),
                           const SizedBox(height: 12),
                           Text(p.body, textAlign: TextAlign.center, style: theme.textTheme.titleMedium?.copyWith(height: 1.4)),
                         ],
@@ -117,7 +118,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       width: i == _page ? 24 : 8,
                       height: 8,
                       decoration: BoxDecoration(
-                        color: i == _page ? AppColors.gold : AppColors.gold.withValues(alpha: 0.35),
+                        color: i == _page ? context.accent : context.accent.withValues(alpha: 0.35),
                         borderRadius: BorderRadius.circular(4),
                       ),
                     ),
@@ -127,7 +128,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 padding: const EdgeInsets.fromLTRB(32, 20, 32, 28),
                 child: SizedBox(
                   width: double.infinity,
-                  child: ElevatedButton(
+                  child: GlassButton(
                     onPressed: last
                         ? _finish
                         : () => _controller.nextPage(duration: const Duration(milliseconds: 350), curve: Curves.easeOut),

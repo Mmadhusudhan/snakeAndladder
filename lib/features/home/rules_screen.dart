@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/theme/app_colors.dart';
 import '../../core/widgets/themed_background.dart';
+import '../../core/widgets/game_ui.dart';
+import '../../core/responsive.dart';
+import '../../core/theme/app_theme.dart';
 
 /// Full rules and controls.
 class RulesScreen extends StatelessWidget {
@@ -27,15 +29,13 @@ class RulesScreen extends StatelessWidget {
       body: ThemedBackground(
         child: SafeArea(
           child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 560),
-              child: ListView.separated(
+            child: ResponsiveCenter(maxWidth: 560, child: ListView.separated(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
                 itemCount: sections.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 10),
                 itemBuilder: (_, i) {
                   final (emoji, title, body) = sections[i];
-                  return Card(
+                  return GlassCard(padding: EdgeInsets.zero,
                     child: Padding(
                       padding: const EdgeInsets.all(14),
                       child: Row(
@@ -47,7 +47,7 @@ class RulesScreen extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: AppColors.gold)),
+                                Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: context.accent)),
                                 const SizedBox(height: 4),
                                 Text(body, style: theme.textTheme.bodyMedium?.copyWith(height: 1.4)),
                               ],

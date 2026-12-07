@@ -6,6 +6,8 @@ import '../../core/theme/app_theme.dart';
 import '../../providers/app_providers.dart';
 import '../home/home_screen.dart';
 import '../../core/widgets/themed_background.dart';
+import '../../core/widgets/game_ui.dart';
+import '../../core/responsive.dart';
 
 /// Google sign-in, guest sign-in, and an explicit offline mode when Firebase
 /// is not configured.
@@ -44,9 +46,7 @@ class LoginScreen extends ConsumerWidget {
           child: Center(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: Column(
+              child: ResponsiveCenter(maxWidth: 420, child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Text('🐍🎲', style: TextStyle(fontSize: 64)),
@@ -54,7 +54,7 @@ class LoginScreen extends ConsumerWidget {
                     Text(
                       'Welcome to the jungle',
                       textAlign: TextAlign.center,
-                      style: theme.textTheme.headlineSmall?.copyWith(color: AppColors.gold, fontWeight: FontWeight.w900),
+                      style: theme.textTheme.headlineSmall?.copyWith(color: context.accent, fontWeight: FontWeight.w900),
                     ),
                     const SizedBox(height: 6),
                     Text(
@@ -68,7 +68,7 @@ class LoginScreen extends ConsumerWidget {
                     if (online) ...[
                       SizedBox(
                         width: double.infinity,
-                        child: ElevatedButton.icon(
+                        child: GlassButton.icon(
                           onPressed: busy ? null : () => _go(context, ref, controller.signInWithGoogle),
                           icon: const Icon(Icons.login_rounded),
                           label: const Text('CONTINUE WITH GOOGLE'),
@@ -78,7 +78,7 @@ class LoginScreen extends ConsumerWidget {
                     ],
                     SizedBox(
                       width: double.infinity,
-                      child: OutlinedButton.icon(
+                      child: GlassButton.icon(primary: false, 
                         onPressed: busy ? null : () => _go(context, ref, controller.signInAsGuest),
                         icon: const Icon(Icons.person_outline_rounded),
                         label: Text(online ? 'PLAY AS GUEST' : 'PLAY OFFLINE'),
@@ -86,7 +86,7 @@ class LoginScreen extends ConsumerWidget {
                     ),
                     if (busy) ...[
                       const SizedBox(height: 20),
-                      const CircularProgressIndicator(color: AppColors.gold),
+                      CircularProgressIndicator(color: context.accent),
                     ],
                     if (!online && status?.reason != null) ...[
                       const SizedBox(height: 28),

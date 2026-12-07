@@ -1,10 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/theme/app_colors.dart';
 import '../../data/models/leaderboard_entry.dart';
 import '../../providers/app_providers.dart';
 import '../../core/widgets/themed_background.dart';
+import '../../core/responsive.dart';
+import '../../core/theme/app_theme.dart';
 
 /// Global rankings by rating, all-time and weekly.
 class LeaderboardScreen extends ConsumerStatefulWidget {
@@ -30,9 +31,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
       body: ThemedBackground(
         child: SafeArea(
           child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 560),
-              child: Column(
+            child: ResponsiveCenter(maxWidth: 560, child: Column(
                 children: [
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),
@@ -55,7 +54,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                     ),
                   Expanded(
                     child: entries.when(
-                      loading: () => const Center(child: CircularProgressIndicator(color: AppColors.gold)),
+                      loading: () => Center(child: CircularProgressIndicator(color: context.accent)),
                       error: (e, _) => Center(child: Text('Could not load leaderboard: $e')),
                       data: (list) => list.isEmpty
                           ? Center(child: Text('No ranked games yet.', style: theme.textTheme.titleMedium))
@@ -91,9 +90,9 @@ class _Row extends StatelessWidget {
       margin: const EdgeInsets.symmetric(vertical: 4),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: isMe ? AppColors.gold.withValues(alpha: 0.18) : Colors.white.withValues(alpha: 0.06),
+        color: isMe ? context.accent.withValues(alpha: 0.18) : Colors.white.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: isMe ? AppColors.gold : Colors.white24, width: isMe ? 2 : 1),
+        border: Border.all(color: isMe ? context.accent : Colors.white24, width: isMe ? 2 : 1),
       ),
       child: Row(
         children: [
@@ -109,7 +108,7 @@ class _Row extends StatelessWidget {
               ],
             ),
           ),
-          Text('${entry.rating}', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900, color: AppColors.gold)),
+          Text('${entry.rating}', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900, color: context.accent)),
         ],
       ),
     );

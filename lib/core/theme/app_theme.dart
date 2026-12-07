@@ -22,6 +22,10 @@ class GameTheme extends ThemeExtension<GameTheme> {
 
 extension GameThemeContext on BuildContext {
   BoardTheme get boardTheme => GameTheme.of(this).board;
+
+  /// Accent that stays readable: the bright accent on dark backgrounds, the
+  /// deeper accent on light ones.
+  Color get accent => Theme.of(this).brightness == Brightness.dark ? boardTheme.accent : boardTheme.accentInk;
 }
 
 /// Builds Material themes from a [BoardTheme]. Display font: Fredoka,
@@ -81,11 +85,14 @@ class AppTheme {
       surface: isDark ? board.surface : board.bgTopLight,
     );
     final bodyColor = isDark ? AppColors.cream : board.cellNumber;
+    final accentText = isDark ? board.accent : board.accentInk;
     final base = ThemeData(useMaterial3: true, colorScheme: scheme, brightness: brightness);
     final onAccent = ThemeData.estimateBrightnessForColor(board.accent) == Brightness.dark ? Colors.white : board.bgBottom;
     return base.copyWith(
       scaffoldBackgroundColor: isDark ? board.bgBottom : board.bgBottomLight,
       textTheme: _text(base.textTheme, bodyColor, isDark ? AppColors.cream : board.cellNumber),
+      hintColor: isDark ? AppColors.cream.withValues(alpha: 0.65) : board.cellNumber.withValues(alpha: 0.6),
+      iconTheme: IconThemeData(color: accentText),
       extensions: [GameTheme(board: board)],
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
@@ -108,20 +115,32 @@ class AppTheme {
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(foregroundColor: board.accent, textStyle: _body(fontWeight: FontWeight.w800)),
+        style: TextButton.styleFrom(foregroundColor: accentText, textStyle: _body(fontWeight: FontWeight.w800)),
       ),
       chipTheme: base.chipTheme.copyWith(
         selectedColor: board.accent,
+        backgroundColor: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.white.withValues(alpha: 0.7),
         labelStyle: _body(fontWeight: FontWeight.w800, color: bodyColor),
-        side: BorderSide(color: board.accent.withValues(alpha: 0.5)),
+        side: BorderSide(color: accentText.withValues(alpha: 0.5)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       ),
       cardTheme: CardThemeData(
-        color: isDark ? Colors.white.withValues(alpha: 0.07) : Colors.white.withValues(alpha: 0.7),
+        color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.white.withValues(alpha: 0.75),
         elevation: 0,
+        margin: const EdgeInsets.symmetric(vertical: 6),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(22),
-          side: BorderSide(color: board.accent.withValues(alpha: 0.35)),
+          borderRadius: BorderRadius.circular(24),
+          side: BorderSide(color: (isDark ? Colors.white : accentText).withValues(alpha: isDark ? 0.3 : 0.5), width: 1.4),
         ),
+      ),
+      listTileTheme: ListTileThemeData(iconColor: accentText, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.white.withValues(alpha: 0.8),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: accentText.withValues(alpha: 0.5))),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: accentText.withValues(alpha: 0.5))),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: accentText, width: 2)),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: isDark ? board.surface : board.bgTopLight,
@@ -132,8 +151,8 @@ class AppTheme {
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        titleTextStyle: _display(color: board.accent, fontSize: 22, fontWeight: FontWeight.w600, letterSpacing: 1.5),
-        iconTheme: IconThemeData(color: board.accent),
+        titleTextStyle: _display(color: accentText, fontSize: 22, fontWeight: FontWeight.w600, letterSpacing: 1.5),
+        iconTheme: IconThemeData(color: accentText),
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? board.accent : null),
@@ -144,7 +163,8 @@ class AppTheme {
           selectedBackgroundColor: board.accent,
           selectedForegroundColor: onAccent,
           foregroundColor: bodyColor,
-          side: BorderSide(color: board.accent.withValues(alpha: 0.6)),
+          backgroundColor: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.white.withValues(alpha: 0.7),
+          side: BorderSide(color: accentText.withValues(alpha: 0.6)),
         ),
       ),
       snackBarTheme: SnackBarThemeData(backgroundColor: board.surface, contentTextStyle: _body(color: AppColors.cream, fontWeight: FontWeight.w700)),

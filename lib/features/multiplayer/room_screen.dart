@@ -9,6 +9,8 @@ import '../../providers/app_providers.dart';
 import '../../providers/online_providers.dart';
 import 'online_game_screen.dart';
 import '../../core/widgets/themed_background.dart';
+import '../../core/widgets/game_ui.dart';
+import '../../core/responsive.dart';
 
 /// Waiting room: invite code, seats, start (host) and leave.
 class RoomScreen extends ConsumerStatefulWidget {
@@ -62,18 +64,16 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
       body: ThemedBackground(
         child: SafeArea(
           child: roomAsync.when(
-            loading: () => const Center(child: CircularProgressIndicator(color: AppColors.gold)),
+            loading: () => Center(child: CircularProgressIndicator(color: context.accent)),
             error: (e, _) => Center(child: Text('Could not load room: $e')),
             data: (room) {
               if (room == null) return const Center(child: Text('This room no longer exists.'));
               final isHost = user != null && room.isHost(user.uid);
               return Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 480),
-                  child: ListView(
+                child: ResponsiveCenter(maxWidth: 480, child: ListView(
                     padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
                     children: [
-                      Text('INVITE CODE', textAlign: TextAlign.center, style: theme.textTheme.labelLarge?.copyWith(color: AppColors.gold, letterSpacing: 2, fontWeight: FontWeight.w900)),
+                      Text('INVITE CODE', textAlign: TextAlign.center, style: theme.textTheme.labelLarge?.copyWith(color: context.accent, letterSpacing: 2, fontWeight: FontWeight.w900)),
                       const SizedBox(height: 6),
                       Center(
                         child: InkWell(
@@ -87,15 +87,15 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
                             padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: AppColors.gold, width: 2),
+                              border: Border.all(color: context.accent, width: 2),
                               color: Colors.white.withValues(alpha: 0.06),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(room.code, style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: 6, color: AppColors.gold)),
+                                Text(room.code, style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: 6, color: context.accent)),
                                 const SizedBox(width: 10),
-                                const Icon(Icons.copy_rounded, color: AppColors.gold),
+                                Icon(Icons.copy_rounded, color: context.accent),
                               ],
                             ),
                           ),
@@ -104,10 +104,10 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
                       const SizedBox(height: 6),
                       Text('Share it with friends to join', textAlign: TextAlign.center, style: theme.textTheme.bodySmall?.copyWith(color: theme.hintColor)),
                       const SizedBox(height: 24),
-                      Text('PLAYERS ${room.seats.length}/${room.maxPlayers}', style: theme.textTheme.labelLarge?.copyWith(color: AppColors.gold, letterSpacing: 2, fontWeight: FontWeight.w900)),
+                      Text('PLAYERS ${room.seats.length}/${room.maxPlayers}', style: theme.textTheme.labelLarge?.copyWith(color: context.accent, letterSpacing: 2, fontWeight: FontWeight.w900)),
                       const SizedBox(height: 8),
                       for (final s in room.seats)
-                        Card(
+                        GlassCard(padding: EdgeInsets.zero,
                           child: ListTile(
                             leading: Container(
                               width: 42,
@@ -118,11 +118,11 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
                             ),
                             title: Text(s.name, style: const TextStyle(fontWeight: FontWeight.w800)),
                             subtitle: Text(s.uid == room.hostUid ? 'Host' : 'Ready'),
-                            trailing: user != null && s.uid == user.uid ? const Text('You', style: TextStyle(color: AppColors.gold, fontWeight: FontWeight.w700)) : null,
+                            trailing: user != null && s.uid == user.uid ? Text('You', style: TextStyle(color: context.accent, fontWeight: FontWeight.w700)) : null,
                           ),
                         ),
                       for (var i = room.seats.length; i < room.maxPlayers; i++)
-                        Card(
+                        GlassCard(padding: EdgeInsets.zero,
                           child: ListTile(
                             leading: const Icon(Icons.hourglass_top_rounded),
                             title: Text('Waiting for player…', style: TextStyle(color: theme.hintColor)),
@@ -130,7 +130,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
                         ),
                       const SizedBox(height: 22),
                       if (isHost)
-                        ElevatedButton.icon(
+                        GlassButton.icon(
                           onPressed: _busy || !room.canStart ? null : () => _run(() => service.startRoom(room.id)),
                           icon: const Icon(Icons.play_arrow_rounded),
                           label: Text(room.canStart ? 'START GAME' : 'WAITING FOR PLAYERS'),
@@ -138,7 +138,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
                       else
                         Text('Waiting for the host to start…', textAlign: TextAlign.center, style: theme.textTheme.titleMedium),
                       const SizedBox(height: 10),
-                      OutlinedButton.icon(
+                      GlassButton.icon(primary: false, 
                         onPressed: _busy
                             ? null
                             : () => _run(() async {

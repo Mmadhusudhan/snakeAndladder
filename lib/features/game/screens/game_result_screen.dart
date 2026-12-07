@@ -4,6 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../models/game_state.dart';
+import '../../../core/widgets/game_ui.dart';
+import '../../../core/responsive.dart';
+import '../../../core/theme/app_theme.dart';
 
 /// What the player chose on the result screen.
 enum ResultAction { playAgain, changePlayers, home }
@@ -80,9 +83,7 @@ class _GameResultScreenState extends State<GameResultScreen>
           ),
           SafeArea(
             child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 480),
-                child: Card(
+              child: ResponsiveCenter(maxWidth: 480, child: GlassCard(padding: EdgeInsets.zero,
                   margin: const EdgeInsets.all(20),
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
@@ -97,7 +98,7 @@ class _GameResultScreenState extends State<GameResultScreen>
                             textAlign: TextAlign.center,
                             style: theme.textTheme.headlineMedium?.copyWith(
                               fontWeight: FontWeight.w900,
-                              color: AppColors.gold,
+                              color: context.accent,
                             ),
                           ),
                           if (winner?.personality?.remarkFor(GameEventType.won, state.turnNumber)
@@ -121,7 +122,7 @@ class _GameResultScreenState extends State<GameResultScreen>
                           const SizedBox(height: 20),
                           SizedBox(
                             width: double.infinity,
-                            child: ElevatedButton.icon(
+                            child: GlassButton.icon(
                               onPressed: () => Navigator.pop(context, ResultAction.playAgain),
                               icon: const Icon(Icons.replay_rounded),
                               label: const Text('PLAY AGAIN'),
@@ -131,14 +132,14 @@ class _GameResultScreenState extends State<GameResultScreen>
                           Row(
                             children: [
                               Expanded(
-                                child: OutlinedButton(
+                                child: GlassButton(primary: false, 
                                   onPressed: () => Navigator.pop(context, ResultAction.changePlayers),
                                   child: const Text('Players'),
                                 ),
                               ),
                               const SizedBox(width: 10),
                               Expanded(
-                                child: OutlinedButton(
+                                child: GlassButton(primary: false, 
                                   onPressed: () => Navigator.pop(context, ResultAction.home),
                                   child: const Text('Home'),
                                 ),
@@ -180,7 +181,7 @@ class _RankRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: color.withValues(alpha: isWinner ? 0.28 : 0.12),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: isWinner ? AppColors.gold : color.withValues(alpha: 0.5), width: isWinner ? 2 : 1),
+        border: Border.all(color: isWinner ? context.accent : color.withValues(alpha: 0.5), width: isWinner ? 2 : 1),
       ),
       child: Row(
         children: [

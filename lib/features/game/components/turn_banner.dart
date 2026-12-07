@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../models/game_state.dart';
+import '../../../core/theme/app_theme.dart';
 
 /// A short "Ben's turn" ribbon that slides in whenever the turn passes to a
 /// different player, so pass-and-play groups know who holds the device.
@@ -85,7 +86,7 @@ class _TurnBannerState extends State<TurnBanner>
             decoration: BoxDecoration(
               color: color,
               borderRadius: BorderRadius.circular(30),
-              border: Border.all(color: AppColors.gold, width: 3),
+              border: Border.all(color: context.accent, width: 3),
               boxShadow: [
                 BoxShadow(color: Colors.black.withValues(alpha: 0.4), blurRadius: 20, offset: const Offset(0, 8)),
               ],

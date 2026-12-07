@@ -7,6 +7,8 @@ import '../../providers/game_providers.dart';
 import '../game/models/bot_personality.dart';
 import '../game/screens/game_screen.dart';
 import '../../core/widgets/themed_background.dart';
+import '../../core/widgets/game_ui.dart';
+import '../../core/responsive.dart';
 
 /// Choose player count, names, avatars and rules before starting.
 class GameSetupScreen extends ConsumerWidget {
@@ -34,9 +36,7 @@ class GameSetupScreen extends ConsumerWidget {
       body: ThemedBackground(
         child: SafeArea(
           child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 520),
-              child: ListView(
+            child: ResponsiveCenter(maxWidth: 520, child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
                 children: [
                   _SectionTitle('Players'),
@@ -47,18 +47,13 @@ class GameSetupScreen extends ConsumerWidget {
                         ChoiceChip(
                           label: Text('$n players'),
                           selected: setup.players.length == n,
-                          selectedColor: AppColors.gold,
-                          labelStyle: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            color: setup.players.length == n ? AppColors.jungleDeep : null,
-                          ),
                           onSelected: (_) => notifier.setPlayerCount(n),
                         ),
                     ],
                   ),
                   const SizedBox(height: 12),
                   for (final (i, p) in setup.players.indexed)
-                    Card(
+                    GlassCard(padding: EdgeInsets.zero,
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                         child: Row(
@@ -135,11 +130,6 @@ class GameSetupScreen extends ConsumerWidget {
                           ChoiceChip(
                             label: Text(level.label),
                             selected: setup.botLevel == level,
-                            selectedColor: AppColors.gold,
-                            labelStyle: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              color: setup.botLevel == level ? AppColors.jungleDeep : null,
-                            ),
                             onSelected: (_) => notifier.setBotLevel(level),
                           ),
                       ],
@@ -173,7 +163,7 @@ class GameSetupScreen extends ConsumerWidget {
                     onChanged: (v) => notifier.setRules(rules.copyWith(needSixToStart: v)),
                   ),
                   const SizedBox(height: 24),
-                  ElevatedButton.icon(
+                  GlassButton.icon(
                     onPressed: () {
                       if (isPractice) {
                         notifier.setRules(rules.copyWith(exactRollToWin: false));
@@ -229,7 +219,7 @@ class _ColorPicker extends StatelessWidget {
                         shape: BoxShape.circle,
                         color: AppColors.players[c],
                         border: Border.all(
-                          color: c == selected ? AppColors.gold : Colors.white24,
+                          color: c == selected ? context.accent : Colors.white24,
                           width: c == selected ? 3 : 1,
                         ),
                       ),
@@ -254,7 +244,7 @@ class _SectionTitle extends StatelessWidget {
       child: Text(
         text.toUpperCase(),
         style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              color: AppColors.gold,
+              color: context.accent,
               fontWeight: FontWeight.w900,
               letterSpacing: 2,
             ),
@@ -283,7 +273,7 @@ class _RuleSwitch extends StatelessWidget {
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
       subtitle: subtitle == null ? null : Text(subtitle!),
       value: value,
-      activeThumbColor: AppColors.gold,
+      activeThumbColor: Theme.of(context).colorScheme.primary,
       onChanged: onChanged,
     );
   }

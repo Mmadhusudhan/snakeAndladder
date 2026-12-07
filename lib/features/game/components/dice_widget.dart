@@ -3,8 +3,8 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:vector_math/vector_math_64.dart' show Matrix4, Vector3;
 
-import '../../../core/theme/app_colors.dart';
 import '../animations/dice_cube_math.dart';
+import '../../../core/theme/app_theme.dart';
 
 /// A real 3D dice cube. While [isRolling] it jumps, tumbles and lands on
 /// [targetValue] exactly as [rollDuration] elapses, with a bounce.
@@ -228,7 +228,7 @@ class _DiceCube extends StatelessWidget {
               borderRadius: BorderRadius.circular(size * 0.2),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.gold.withValues(alpha: 0.7),
+                  color: context.accent.withValues(alpha: 0.7),
                   blurRadius: size * 0.35,
                   spreadRadius: size * 0.04,
                 ),

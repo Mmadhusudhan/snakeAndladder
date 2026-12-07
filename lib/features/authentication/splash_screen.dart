@@ -8,6 +8,7 @@ import '../home/home_screen.dart';
 import '../onboarding/onboarding_screen.dart';
 import 'login_screen.dart';
 import '../../core/widgets/themed_background.dart';
+import '../../core/theme/app_theme.dart';
 
 /// Starts Firebase, waits for the auth state, then routes to Login or Home.
 class SplashScreen extends ConsumerStatefulWidget {
@@ -90,23 +91,23 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                     gradient: const RadialGradient(
                       colors: [AppColors.jungleLight, AppColors.jungleMid, AppColors.jungleDark],
                     ),
-                    border: Border.all(color: AppColors.gold, width: 4),
-                    boxShadow: [BoxShadow(color: AppColors.gold.withValues(alpha: 0.45), blurRadius: 40)],
+                    border: Border.all(color: context.accent, width: 4),
+                    boxShadow: [BoxShadow(color: context.accent.withValues(alpha: 0.45), blurRadius: 40)],
                   ),
                   alignment: Alignment.center,
                   child: const Text('🐍🎲', style: TextStyle(fontSize: 60)),
                 ),
               ),
               const SizedBox(height: 24),
-              const Text(
+              Text(
                 'SNAKES & LADDERS',
-                style: TextStyle(color: AppColors.gold, fontSize: 26, fontWeight: FontWeight.w900, letterSpacing: 3),
+                style: TextStyle(color: context.accent, fontSize: 26, fontWeight: FontWeight.w900, letterSpacing: 3),
               ),
               const SizedBox(height: 28),
-              const SizedBox(
+              SizedBox(
                 width: 28,
                 height: 28,
-                child: CircularProgressIndicator(strokeWidth: 3, color: AppColors.gold),
+                child: CircularProgressIndicator(strokeWidth: 3, color: context.accent),
               ),
             ],
           ),
