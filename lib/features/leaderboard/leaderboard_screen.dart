@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/models/leaderboard_entry.dart';
 import '../../providers/app_providers.dart';
 import '../../core/widgets/themed_background.dart';
+import '../../core/l10n.dart';
 import '../../core/responsive.dart';
 import '../../core/theme/app_theme.dart';
 
@@ -26,7 +27,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
     final online = ref.watch(firebaseStatusProvider).value?.available ?? false;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('LEADERBOARD')),
+      appBar: AppBar(title: Text(context.l10n.leaderboard.toUpperCase())),
       extendBodyBehindAppBar: true,
       body: ThemedBackground(
         child: SafeArea(
@@ -57,7 +58,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                       loading: () => Center(child: CircularProgressIndicator(color: context.accent)),
                       error: (e, _) => Center(child: Text('Could not load leaderboard: $e')),
                       data: (list) => list.isEmpty
-                          ? Center(child: Text('No ranked games yet.', style: theme.textTheme.titleMedium))
+                          ? Center(child: Text(context.l10n.noRankedGames, style: theme.textTheme.titleMedium))
                           : ListView.builder(
                               padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
                               itemCount: list.length,
@@ -104,7 +105,7 @@ class _Row extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(entry.displayName, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-                Text('${entry.wins} wins · ${entry.games} games', style: theme.textTheme.bodySmall?.copyWith(color: theme.hintColor)),
+                Text(context.l10n.winsGames(entry.wins, entry.games), style: theme.textTheme.bodySmall?.copyWith(color: theme.hintColor)),
               ],
             ),
           ),

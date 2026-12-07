@@ -7,6 +7,7 @@ import '../../providers/app_providers.dart';
 import '../../providers/game_providers.dart';
 import '../../core/widgets/themed_background.dart';
 import '../../core/widgets/game_ui.dart';
+import '../../core/l10n.dart';
 import '../../core/responsive.dart';
 import '../../core/theme/app_theme.dart';
 
@@ -36,7 +37,7 @@ class HistoryScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final history = ref.watch(historyProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('HISTORY')),
+      appBar: AppBar(title: Text(context.l10n.history.toUpperCase())),
       extendBodyBehindAppBar: true,
       body: ThemedBackground(
         child: SafeArea(
@@ -45,7 +46,7 @@ class HistoryScreen extends ConsumerWidget {
             error: (e, _) => Center(child: Text('Could not load history: $e')),
             data: (matches) => matches.isEmpty
                 ? Center(
-                    child: Text('No games yet. Go roll some dice!', style: theme.textTheme.titleMedium),
+                    child: Text(context.l10n.noGames, style: theme.textTheme.titleMedium),
                   )
                 : Center(
                     child: ResponsiveCenter(maxWidth: 560, child: ListView.builder(

@@ -51,6 +51,8 @@ void main() {
 
     await tester.tap(find.text('Local Multiplayer'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('START GAME'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
     expect(find.text('START GAME'), findsOneWidget);
 
     await tester.tap(find.text('START GAME'));

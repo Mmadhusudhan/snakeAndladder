@@ -8,6 +8,7 @@ import 'online_game_screen.dart';
 import 'room_screen.dart';
 import '../../core/widgets/themed_background.dart';
 import '../../core/widgets/game_ui.dart';
+import '../../core/l10n.dart';
 import '../../core/responsive.dart';
 
 /// Entry to online play: quick match, private room, join by code.
@@ -91,6 +92,7 @@ class _OnlineLobbyScreenState extends ConsumerState<OnlineLobbyScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final service = ref.watch(roomServiceProvider);
     final myRoom = ref.watch(myRoomIdProvider).value;
 
@@ -104,7 +106,7 @@ class _OnlineLobbyScreenState extends ConsumerState<OnlineLobbyScreen> {
     });
 
     return Scaffold(
-      appBar: AppBar(title: const Text('PLAY ONLINE')),
+      appBar: AppBar(title: Text(l10n.playOnlineTitle.toUpperCase())),
       extendBodyBehindAppBar: true,
       body: ThemedBackground(
         child: SafeArea(
@@ -133,19 +135,19 @@ class _OnlineLobbyScreenState extends ConsumerState<OnlineLobbyScreen> {
                     GlassCard(padding: EdgeInsets.zero, margin: const EdgeInsets.symmetric(vertical: 5),
                       child: ListTile(
                         leading: Icon(Icons.meeting_room_rounded, color: context.accent),
-                        title: const Text('You have a game in progress', style: TextStyle(fontWeight: FontWeight.w700)),
-                        subtitle: const Text('Tap to rejoin'),
+                        title: Text(l10n.gameInProgress, style: const TextStyle(fontWeight: FontWeight.w700)),
+                        subtitle: Text(l10n.tapToRejoin),
                         onTap: () => _openRoom(myRoom),
                       ),
                     ),
-                  Text('TABLE SIZE', style: theme.textTheme.labelLarge?.copyWith(color: context.accent, fontWeight: FontWeight.w900, letterSpacing: 2)),
+                  Text(l10n.tableSize.toUpperCase(), style: theme.textTheme.labelLarge?.copyWith(color: context.accent, fontWeight: FontWeight.w900, letterSpacing: 2)),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 10,
                     children: [
                       for (final n in [2, 3, 4])
                         ChoiceChip(
-                          label: Text('$n players'),
+                          label: Text(l10n.nPlayers(n)),
                           selected: _tableSize == n,
                           onSelected: (_) => setState(() => _tableSize = n),
                         ),
@@ -160,9 +162,9 @@ class _OnlineLobbyScreenState extends ConsumerState<OnlineLobbyScreen> {
                           children: [
                             CircularProgressIndicator(color: context.accent),
                             const SizedBox(height: 12),
-                            Text('Looking for $_tableSize players…', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                            Text(l10n.lookingFor(_tableSize), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                             const SizedBox(height: 10),
-                            GlassButton(primary: false, onPressed: _busy ? null : _cancelSearch, child: const Text('Cancel')),
+                            GlassButton(primary: false, onPressed: _busy ? null : _cancelSearch, child: Text(l10n.cancel)),
                           ],
                         ),
                       ),
@@ -171,16 +173,16 @@ class _OnlineLobbyScreenState extends ConsumerState<OnlineLobbyScreen> {
                     GlassButton.icon(
                       onPressed: _busy ? null : _quickMatch,
                       icon: const Icon(Icons.bolt_rounded),
-                      label: const Text('QUICK MATCH'),
+                      label: Text(l10n.quickMatch.toUpperCase()),
                     ),
                   const SizedBox(height: 14),
                   GlassButton.icon(primary: false, 
                     onPressed: _busy || _searching ? null : _create,
                     icon: const Icon(Icons.add_home_rounded),
-                    label: const Text('CREATE PRIVATE ROOM'),
+                    label: Text(l10n.createPrivateRoom.toUpperCase()),
                   ),
                   const SizedBox(height: 26),
-                  Text('JOIN WITH CODE', style: theme.textTheme.labelLarge?.copyWith(color: context.accent, fontWeight: FontWeight.w900, letterSpacing: 2)),
+                  Text(l10n.joinWithCode.toUpperCase(), style: theme.textTheme.labelLarge?.copyWith(color: context.accent, fontWeight: FontWeight.w900, letterSpacing: 2)),
                   const SizedBox(height: 8),
                   Row(
                     children: [
@@ -195,7 +197,7 @@ class _OnlineLobbyScreenState extends ConsumerState<OnlineLobbyScreen> {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      GlassButton(onPressed: _busy || _searching ? null : _join, child: const Text('JOIN')),
+                      GlassButton(onPressed: _busy || _searching ? null : _join, child: Text(l10n.join.toUpperCase())),
                     ],
                   ),
                 ],

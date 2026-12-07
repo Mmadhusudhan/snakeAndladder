@@ -16,6 +16,8 @@ class Player {
     this.level,
     this.botId,
     this.forfeited = false,
+    this.shield = false,
+    this.frozen = false,
   });
 
   final String id;
@@ -42,6 +44,12 @@ class Player {
   /// Left an online game; their turns are skipped.
   final bool forfeited;
 
+  /// Holds a shield from a mystery cell: the next snake does not bite.
+  final bool shield;
+
+  /// Frozen by an opponent: the next turn is skipped.
+  final bool frozen;
+
   bool get isComputer => type == PlayerType.computer;
 
   /// "Ann's" or "Your", for sentences such as "Your turn".
@@ -57,6 +65,8 @@ class Player {
     ComputerLevel? level,
     String? botId,
     bool? forfeited,
+    bool? shield,
+    bool? frozen,
   }) {
     return Player(
       id: id,
@@ -68,6 +78,8 @@ class Player {
       level: level ?? this.level,
       botId: botId ?? this.botId,
       forfeited: forfeited ?? this.forfeited,
+      shield: shield ?? this.shield,
+      frozen: frozen ?? this.frozen,
     );
   }
 

@@ -196,6 +196,7 @@ class OnlineGameController extends Notifier<OnlineGameView> {
           Player(id: s.uid, name: s.name, avatar: s.avatar, colorIndex: s.colorIndex, forfeited: s.forfeited),
       ],
       rulesConfig: room.rules.copyWith(turnSeconds: 0),
+      board: BoardConfig(snakes: BoardConfig.classic.snakes, ladders: BoardConfig.classic.ladders, mysteryCells: room.mysteryCells),
       dice: dice,
       autoPlayComputer: false,
     );
@@ -211,6 +212,8 @@ class OnlineGameController extends Notifier<OnlineGameView> {
       lastRoll: st.lastRoll,
       forfeited: [for (final s in room.seats) s.forfeited],
       winnerIndex: room.effectiveWinnerSeat,
+      shields: [for (final s in room.seats) room.shields.contains(s.seat)],
+      frozen: [for (final s in room.seats) room.frozen.contains(s.seat)],
     );
     _replayed = st.moveCount;
     state = state.copyWith(game: engine.state);
@@ -235,7 +238,7 @@ class OnlineGameController extends Notifier<OnlineGameView> {
           _resync(room);
           break;
         }
-        dice.enqueue(move.roll);
+        if (!move.frozenSkip) dice.enqueue(move.roll);
         for (final r in move.duelRolls) {
           dice.enqueue(r);
         }
@@ -267,6 +270,8 @@ class OnlineGameController extends Notifier<OnlineGameView> {
       lastRoll: st.lastRoll,
       forfeited: [for (final s in room.seats) s.forfeited],
       winnerIndex: room.effectiveWinnerSeat,
+      shields: [for (final s in room.seats) room.shields.contains(s.seat)],
+      frozen: [for (final s in room.seats) room.frozen.contains(s.seat)],
     );
     _replayed = st.moveCount;
   }

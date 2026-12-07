@@ -1,0 +1,424 @@
+{
+  "@@locale": "en",
+  "appTitle": "SNAKES & LADDERS",
+  "editionOf": "{world} Edition",
+  "@editionOf": {
+    "placeholders": {
+      "world": {
+        "type": "String"
+      }
+    }
+  },
+  "playVsComputer": "Play vs Computer",
+  "playVsComputerSub": "You against up to 3 bots",
+  "localMultiplayer": "Local Multiplayer",
+  "localMultiplayerSub": "2 - 4 players on one device",
+  "playOnline": "Play Online",
+  "playOnlineSub": "Quick match or private room with a code",
+  "practice": "Practice",
+  "practiceSub": "Relaxed rules, no exact roll needed",
+  "howToPlay": "How to play",
+  "settings": "Settings",
+  "leaderboard": "Leaderboard",
+  "profile": "Profile",
+  "worldJungle": "Jungle",
+  "worldSnow": "Snow",
+  "worldDesert": "Desert",
+  "worldRain": "Rain",
+  "worldWater": "Water",
+  "players": "Players",
+  "nPlayers": "{n} players",
+  "@nPlayers": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "computerStrength": "Computer strength",
+  "easy": "Easy",
+  "normal": "Normal",
+  "hard": "Hard",
+  "rules": "Rules",
+  "exactRollToWin": "Exact roll to win",
+  "exactRollToWinSub": "Overshooting 100 wastes the turn",
+  "extraTurnOnSix": "Extra turn on six",
+  "threeSixesForfeit": "Three sixes forfeit the turn",
+  "turnTimer": "Turn timer",
+  "off": "Off",
+  "secondsShort": "{n}s",
+  "@secondsShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "duelOnSameCell": "Duel on the same cell",
+  "duelOnSameCellSub": "Land on a player: both roll, loser goes back to start",
+  "needSixToStart": "Need a six to start",
+  "mysteryCells": "Mystery cells",
+  "mysteryCellsSub": "Hidden surprises: shield, extra roll, rocket boost, freeze",
+  "startGame": "START GAME",
+  "playerName": "Player name",
+  "chooseAvatar": "Choose avatar",
+  "computerLabel": "Computer · {level}",
+  "@computerLabel": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "roll": "ROLL",
+  "rollForThem": "ROLL FOR THEM",
+  "yourTurn": "Your turn",
+  "whoseTurn": "{name}'s turn",
+  "@whoseTurn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rollTheDice": "{name}'s turn — roll the dice!",
+  "@rollTheDice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "yourTurnRoll": "Your turn — roll the dice!",
+  "isRolling": "{name} is rolling…",
+  "@isRolling": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "youAreRolling": "You are rolling…",
+  "isThinking": "{name} is thinking…",
+  "@isThinking": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rollToStart": "Roll to start the race!",
+  "paused": "Paused",
+  "resume": "Resume",
+  "restart": "Restart",
+  "quitToHome": "Quit to home",
+  "leave": "Leave",
+  "stay": "Stay",
+  "leaveGameQ": "Leave the game?",
+  "leaveGameBody": "Leaving counts as a loss and the others play on.",
+  "sendCheer": "Send a cheer",
+  "editCheersHint": "Edit these in Settings → Cheer messages",
+  "waiting": "Waiting",
+  "thinking": "Thinking…",
+  "winnerTag": "🏆 Winner",
+  "cell": "cell",
+  "start": "Start",
+  "finish": "Finish",
+  "winsExcl": "{name} wins!",
+  "@winsExcl": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gameOver": "Game over",
+  "turnsAndTime": "{turns} turns · {time}",
+  "@turnsAndTime": {
+    "placeholders": {
+      "turns": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "playAgain": "PLAY AGAIN",
+  "playersBtn": "Players",
+  "home": "Home",
+  "audio": "Audio",
+  "soundEffects": "Sound effects",
+  "soundEffectsSub": "Dice, snakes, ladders, wins",
+  "music": "Music",
+  "musicSub": "Jungle groove in the background",
+  "announcerVoice": "Announcer voice",
+  "announcerVoiceSub": "Reads cheers and big moments aloud",
+  "vibration": "Vibration",
+  "vibrationSub": "Haptic feedback on moves",
+  "world": "World",
+  "appearance": "Appearance",
+  "system": "System",
+  "light": "Light",
+  "dark": "Dark",
+  "language": "Language",
+  "help": "Help",
+  "cheerMessages": "Cheer messages",
+  "cheerMessagesSub": "Edit the 10 quick messages",
+  "replayIntro": "Replay the intro",
+  "privacyPolicy": "Privacy policy",
+  "versionLine": "Snakes & Ladders · v{v}",
+  "@versionLine": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "welcome": "Welcome to the jungle",
+  "signInHint": "Sign in to keep your stats and climb the leaderboard.",
+  "offlineHint": "Playing offline: stats stay on this device until Firebase is set up.",
+  "continueWithGoogle": "CONTINUE WITH GOOGLE",
+  "guest": "Guest",
+  "playAsGuest": "PLAY AS GUEST",
+  "playOffline": "PLAY OFFLINE",
+  "skip": "Skip",
+  "next": "NEXT",
+  "letsPlay": "LET'S PLAY",
+  "ob1Title": "Roll & race",
+  "ob1Body": "Tap the dice on your turn and race your token from 1 to 100. Roll a six and you go again!",
+  "ob2Title": "Climb ladders",
+  "ob2Body": "Land at the foot of a ladder to climb straight up. Land on a snake's head and it swallows you down to its tail.",
+  "ob3Title": "Play anyone",
+  "ob3Body": "Beat the jungle bots, pass the phone around, or play online with friends using a room code.",
+  "yourName": "Your name",
+  "displayName": "Display name",
+  "cancel": "Cancel",
+  "save": "SAVE",
+  "games": "Games",
+  "winsLabel": "Wins",
+  "winRate": "Win rate",
+  "rating": "Rating",
+  "streak": "Streak",
+  "bestWin": "Best win",
+  "turnsN": "{n} turns",
+  "@turnsN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ladders": "Ladders",
+  "snakes": "Snakes",
+  "coins": "Coins",
+  "gameHistory": "Game history",
+  "linkGoogle": "LINK GOOGLE ACCOUNT",
+  "signOut": "Sign out",
+  "offlineGuest": "Offline guest",
+  "guestAccount": "Guest account",
+  "signedIn": "Signed in",
+  "referral": "Invite friends",
+  "yourReferralCode": "Your referral code",
+  "shareCode": "Share",
+  "copied": "Copied",
+  "enterFriendCode": "Friend's code",
+  "redeem": "REDEEM",
+  "referralRedeemed": "Code accepted! You both earned {n} coins.",
+  "@referralRedeemed": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "referralInvalid": "That code doesn't exist.",
+  "referralSelf": "You can't use your own code.",
+  "referralAlready": "You already used a referral code.",
+  "referralShareText": "Play Snakes & Ladders with me! Use my code {code} for bonus coins.",
+  "@referralShareText": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyRewards": "Daily rewards",
+  "claim": "CLAIM",
+  "claimed": "Claimed",
+  "comeBackTomorrow": "Come back tomorrow for more!",
+  "dayN": "Day {n}",
+  "@dayN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "streakDays": "{n}-day streak",
+  "@streakDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "coinsN": "{n} coins",
+  "@coinsN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rewardClaimed": "+{n} coins! Day {day} of 7.",
+  "@rewardClaimed": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "playOnlineTitle": "PLAY ONLINE",
+  "tableSize": "Table size",
+  "quickMatch": "QUICK MATCH",
+  "createPrivateRoom": "CREATE PRIVATE ROOM",
+  "joinWithCode": "Join with code",
+  "join": "JOIN",
+  "lookingFor": "Looking for {n} players…",
+  "@lookingFor": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "enterCode6": "Enter the 6-character code",
+  "inviteCode": "Invite code",
+  "shareWithFriends": "Share it with friends to join",
+  "playersCount": "Players {a}/{b}",
+  "@playersCount": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "host": "Host",
+  "ready": "Ready",
+  "you": "You",
+  "waitingForPlayer": "Waiting for player…",
+  "waitingForHost": "Waiting for the host to start…",
+  "waitingForPlayers": "WAITING FOR PLAYERS",
+  "leaveRoom": "Leave room",
+  "roomGone": "This room no longer exists.",
+  "gameInProgress": "You have a game in progress",
+  "tapToRejoin": "Tap to rejoin",
+  "offlineSimulation": "Offline simulation: opponents are bots on this device.",
+  "roomLabel": "Room {code}",
+  "@roomLabel": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "onlineMatch": "ONLINE MATCH",
+  "allTime": "All time",
+  "thisWeek": "This week",
+  "offlineLeaderboard": "Offline: showing players on this device only.",
+  "noRankedGames": "No ranked games yet.",
+  "winsGames": "{wins} wins · {games} games",
+  "@winsGames": {
+    "placeholders": {
+      "wins": {
+        "type": "int"
+      },
+      "games": {
+        "type": "int"
+      }
+    }
+  },
+  "history": "History",
+  "noGames": "No games yet. Go roll some dice!",
+  "youWon": "🏆 You won",
+  "beatYou": "{name} beat you",
+  "@beatYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "wonBy": "{name} won",
+  "@wonBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vsComputerLabel": "vs Computer",
+  "passAndPlay": "Pass & play",
+  "practiceLabel": "Practice",
+  "onlineLabel": "Online",
+  "mysteryShield": "🛡️ {name} found a shield! The next snake can't bite.",
+  "@mysteryShield": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mysteryShieldUsed": "🛡️ Shield! {name} shrugs off the snake.",
+  "@mysteryShieldUsed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mysteryExtra": "🎲 {name} found an extra roll!",
+  "@mysteryExtra": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mysteryBoost": "🚀 Rocket boost! {name} zooms ahead 5 cells.",
+  "@mysteryBoost": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mysteryFreeze": "❄️ {name} froze {other}! They miss a turn.",
+  "@mysteryFreeze": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "other": {
+        "type": "String"
+      }
+    }
+  },
+  "frozenSkip": "❄️ {name} is frozen and misses this turn.",
+  "@frozenSkip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mysteryCellsOn": "Mystery cells are on",
+  "privacyBody": "We only store what the game needs: your account id, display name, avatar, match history, statistics, coins, referral and daily-reward progress, and live room data while you play online. Guests get an anonymous account; offline play keeps everything on your device. We do not sell data or show third-party ads. Data lives in Google Firebase for project car-game-e403f. You can change your name and avatar in Profile, sign out at any time, and ask for deletion via the contact below."
+}

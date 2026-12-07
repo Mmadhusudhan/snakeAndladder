@@ -8,6 +8,7 @@ import '../game/models/bot_personality.dart';
 import '../game/screens/game_screen.dart';
 import '../../core/widgets/themed_background.dart';
 import '../../core/widgets/game_ui.dart';
+import '../../core/l10n.dart';
 import '../../core/responsive.dart';
 
 /// Choose player count, names, avatars and rules before starting.
@@ -28,6 +29,7 @@ class GameSetupScreen extends ConsumerWidget {
     final setup = ref.watch(gameSetupProvider);
     final notifier = ref.read(gameSetupProvider.notifier);
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final rules = setup.rules;
     final isPractice = setup.mode == GameMode.practice;
 
@@ -123,7 +125,7 @@ class GameSetupScreen extends ConsumerWidget {
                     ),
                   if (setup.hasComputer) ...[
                     const SizedBox(height: 20),
-                    _SectionTitle('Computer strength'),
+                    _SectionTitle(l10n.computerStrength),
                     Wrap(
                       spacing: 10,
                       children: [
@@ -141,20 +143,20 @@ class GameSetupScreen extends ConsumerWidget {
                     ),
                   ],
                   const SizedBox(height: 20),
-                  _SectionTitle('Rules'),
+                  _SectionTitle(l10n.rules),
                   _RuleSwitch(
-                    title: 'Exact roll to win',
-                    subtitle: 'Overshooting 100 wastes the turn',
+                    title: l10n.exactRollToWin,
+                    subtitle: l10n.exactRollToWinSub,
                     value: rules.exactRollToWin && !isPractice,
                     onChanged: isPractice ? null : (v) => notifier.setRules(rules.copyWith(exactRollToWin: v)),
                   ),
                   _RuleSwitch(
-                    title: 'Extra turn on six',
+                    title: l10n.extraTurnOnSix,
                     value: rules.extraTurnOnSix,
                     onChanged: (v) => notifier.setRules(rules.copyWith(extraTurnOnSix: v)),
                   ),
                   _RuleSwitch(
-                    title: 'Three sixes forfeit the turn',
+                    title: l10n.threeSixesForfeit,
                     value: rules.maxConsecutiveSixes > 0,
                     onChanged: (v) => notifier.setRules(rules.copyWith(maxConsecutiveSixes: v ? 3 : 0)),
                   ),
@@ -163,7 +165,7 @@ class GameSetupScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Turn timer', style: TextStyle(fontWeight: FontWeight.w700)),
+                        Text(l10n.turnTimer, style: const TextStyle(fontWeight: FontWeight.w700)),
                         const SizedBox(height: 6),
                         Wrap(
                           spacing: 6,
@@ -171,7 +173,7 @@ class GameSetupScreen extends ConsumerWidget {
                           children: [
                             for (final secs in const [0, 15, 30, 60])
                               ChoiceChip(
-                                label: Text(secs == 0 ? 'Off' : '${secs}s'),
+                                label: Text(secs == 0 ? l10n.off : l10n.secondsShort(secs)),
                                 selected: rules.turnSeconds == secs,
                                 visualDensity: VisualDensity.compact,
                                 onSelected: (_) => notifier.setRules(rules.copyWith(turnSeconds: secs)),
@@ -182,13 +184,20 @@ class GameSetupScreen extends ConsumerWidget {
                     ),
                   ),
                   _RuleSwitch(
-                    title: 'Duel on the same cell',
-                    subtitle: 'Land on a player: both roll, loser goes back to start',
+                    title: l10n.duelOnSameCell,
+                    subtitle: l10n.duelOnSameCellSub,
                     value: rules.duelOnSameCell,
                     onChanged: (v) => notifier.setRules(rules.copyWith(duelOnSameCell: v)),
                   ),
                   _RuleSwitch(
-                    title: 'Need a six to start',
+                    key: const ValueKey('rule-mystery'),
+                    title: l10n.mysteryCells,
+                    subtitle: l10n.mysteryCellsSub,
+                    value: rules.mysteryCells,
+                    onChanged: (v) => notifier.setRules(rules.copyWith(mysteryCells: v)),
+                  ),
+                  _RuleSwitch(
+                    title: l10n.needSixToStart,
                     value: rules.needSixToStart,
                     onChanged: (v) => notifier.setRules(rules.copyWith(needSixToStart: v)),
                   ),
@@ -285,6 +294,7 @@ class _SectionTitle extends StatelessWidget {
 
 class _RuleSwitch extends StatelessWidget {
   const _RuleSwitch({
+    super.key,
     required this.title,
     this.subtitle,
     required this.value,

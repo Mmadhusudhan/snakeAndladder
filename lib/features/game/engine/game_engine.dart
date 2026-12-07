@@ -173,6 +173,24 @@ class GameEngine {
     final playerIndex = _state.currentPlayerIndex;
     final player = _state.currentPlayer;
 
+    if (player.frozen) {
+      _turnTimer?.cancel();
+      final thawed = List<Player>.of(_state.players);
+      thawed[playerIndex] = player.copyWith(frozen: false);
+      _emit(_state.copyWith(
+        phase: GamePhase.switchingTurn,
+        players: List.unmodifiable(thawed),
+        clearDeadline: true,
+        events: _append(GameEvent(
+          type: GameEventType.frozenSkip,
+          playerIndex: playerIndex,
+          message: '❄️ ${player.name} is frozen and misses this turn',
+        )),
+      ));
+      await _endTurn(gen, extraTurn: false);
+      return true;
+    }
+
     // Lock immediately (synchronously) so a double tap cannot roll twice.
     // The value is decided now so the dice animation can land on it.
     _turnTimer?.cancel();
@@ -252,7 +270,25 @@ class GameEngine {
       )),
     ));
 
-    switch (move.outcome) {
+    var outcome = move.outcome;
+    if (outcome == MoveOutcome.snake && _state.players[playerIndex].shield) {
+      // The shield absorbs the bite: stay on the head cell.
+      final kept = List<Player>.of(_state.players);
+      kept[playerIndex] = kept[playerIndex].copyWith(shield: false);
+      _emit(_state.copyWith(
+        players: List.unmodifiable(kept),
+        events: _append(GameEvent(
+          type: GameEventType.shieldUsed,
+          playerIndex: playerIndex,
+          from: move.landing,
+          to: move.landing,
+          message: '🛡️ Shield! ${player.name} shrugs off the snake',
+        )),
+      ));
+      outcome = MoveOutcome.normal;
+    }
+
+    switch (outcome) {
       case MoveOutcome.snake:
         _emit(_state.copyWith(
           phase: GamePhase.slidingSnake,
@@ -322,6 +358,13 @@ class GameEngine {
         break;
     }
 
+    var bonusTurn = false;
+    if (_state.players[playerIndex].position != BoardConstants.finalCell) {
+      final mystery = await _mysteryIfAny(playerIndex, gen);
+      if (mystery == null) return false;
+      bonusTurn = mystery;
+    }
+
     if (_state.players[playerIndex].position != BoardConstants.finalCell &&
         !await _duelIfOccupied(playerIndex, gen)) {
       return false;
@@ -342,8 +385,65 @@ class GameEngine {
       return true;
     }
 
-    await _endTurn(gen, extraTurn: rules.grantsExtraTurn(roll));
+    await _endTurn(gen, extraTurn: rules.grantsExtraTurn(roll) || bonusTurn);
     return true;
+  }
+
+  /// Resolves a mystery cell under [index]. Returns true when it granted an
+  /// extra roll, false otherwise, or null if the turn was cancelled.
+  Future<bool?> _mysteryIfAny(int index, int gen) async {
+    if (!rules.config.mysteryCells) return false;
+    final cell = _state.players[index].position;
+    if (!rules.board.isMystery(cell)) return false;
+    final p = _state.players[index];
+    final effect = BoardConfig.mysteryEffectFor(cell);
+    final players = List<Player>.of(_state.players);
+    String message;
+    var extra = false;
+    switch (effect) {
+      case MysteryEffect.shield:
+        players[index] = p.copyWith(shield: true);
+        message = "🛡️ ${p.name} found a shield! The next snake can't bite";
+      case MysteryEffect.extraRoll:
+        extra = true;
+        message = '🎲 ${p.name} found an extra roll!';
+      case MysteryEffect.boost:
+        message = '🚀 Rocket boost! ${p.name} zooms ahead 5 cells';
+      case MysteryEffect.freeze:
+        final victim = _nextActiveIndex(index, players);
+        if (victim != index) {
+          players[victim] = players[victim].copyWith(frozen: true);
+          message = '❄️ ${p.name} froze ${players[victim].name}! They miss a turn';
+        } else {
+          message = '❄️ ${p.name} found ice, but there is nobody to freeze';
+        }
+    }
+    _emit(_state.copyWith(
+      players: List.unmodifiable(players),
+      stats: _state.stats,
+      events: _append(GameEvent(type: GameEventType.mystery, playerIndex: index, from: cell, to: cell, message: message)),
+    ));
+    if (!await _wait(timings.duelIntro, gen)) return null;
+    if (effect == MysteryEffect.boost) {
+      final target = (cell + 5).clamp(0, BoardConstants.finalCell - 1);
+      _emit(_state.copyWith(phase: GamePhase.moving));
+      for (var c = cell + 1; c <= target; c++) {
+        _emit(_state.copyWith(players: _withPosition(index, c)));
+        if (!await _wait(timings.step, gen)) return null;
+      }
+      // A boost can land on a snake head or ladder bottom too.
+      final after = rules.resolve(from: target, roll: 0);
+      if (after.finalPosition != target) {
+        _emit(_state.copyWith(
+          phase: after.outcome == MoveOutcome.snake ? GamePhase.slidingSnake : GamePhase.climbingLadder,
+          transitionFrom: target,
+          transitionTo: after.finalPosition,
+        ));
+        if (!await _wait(timings.snakeDuration(target, after.finalPosition), gen)) return null;
+        _emit(_state.copyWith(players: _withPosition(index, after.finalPosition), clearTransition: true));
+      }
+    }
+    return extra;
   }
 
   /// Pauses computer auto-play and refuses human rolls until [resume].
@@ -370,6 +470,8 @@ class GameEngine {
     int? lastRoll,
     List<bool>? forfeited,
     int? winnerIndex,
+    List<bool>? shields,
+    List<bool>? frozen,
   }) {
     if (_disposed) return;
     assert(positions.length == _state.players.length);
@@ -380,6 +482,8 @@ class GameEngine {
         p.copyWith(
           position: positions[i].clamp(0, BoardConstants.finalCell),
           forfeited: forfeited == null ? p.forfeited : forfeited[i],
+          shield: shields == null ? p.shield : shields[i],
+          frozen: frozen == null ? p.frozen : frozen[i],
         ),
     ];
     final winner = winnerIndex ??

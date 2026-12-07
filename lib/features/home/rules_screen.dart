@@ -15,6 +15,7 @@ class RulesScreen extends StatelessWidget {
     ('🪜', 'Ladders', 'Stop at the foot of a ladder and you climb to its top straight away.'),
     ('🐍', 'Snakes', 'Stop on a snake\'s head and it swallows you down to its tail.'),
     ('⚔️', 'Duels', 'Land on a cell where another player stands and you duel: both roll, ties roll again, and the loser goes back to the start. Can be switched off in setup.'),
+    ('❓', 'Mystery cells', 'Golden ? tiles hide a surprise: a shield that blocks the next snake, an extra roll, a rocket boost of 5 cells, or a freeze that makes the next player miss a turn. Can be switched off in setup.'),
     ('⏰', 'Turn timer', 'Each turn has a countdown (30 seconds by default, adjustable or off in setup). When it runs out the dice are rolled for you.'),
     ('6️⃣', 'Sixes', 'A six gives you another turn. Three sixes in a row and your turn is forfeited (no move on the third six).'),
     ('🏁', 'Finishing', 'By default you need the exact number to land on 100; a bigger roll means you stay put. Practice mode relaxes this rule.'),

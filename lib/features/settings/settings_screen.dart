@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/l10n.dart';
 import '../../core/services/audio_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/board_theme.dart';
@@ -9,6 +10,7 @@ import '../../providers/settings_providers.dart';
 import '../home/rules_screen.dart';
 import '../onboarding/onboarding_screen.dart';
 import 'cheer_editor_screen.dart';
+import 'privacy_screen.dart';
 import '../../core/widgets/game_ui.dart';
 import '../../core/responsive.dart';
 
@@ -22,9 +24,10 @@ class SettingsScreen extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
     final notifier = ref.read(settingsProvider.notifier);
     final audio = ref.read(audioServiceProvider);
+    final l10n = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('SETTINGS')),
+      appBar: AppBar(title: Text(l10n.settings.toUpperCase())),
       extendBodyBehindAppBar: true,
       body: ThemedBackground(
         child: SafeArea(
@@ -32,11 +35,11 @@ class SettingsScreen extends ConsumerWidget {
             child: ResponsiveCenter(maxWidth: 520, child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
                 children: [
-                  _Section('Audio'),
+                  _Section(l10n.audio),
                   _Switch(
                     icon: Icons.volume_up_rounded,
-                    title: 'Sound effects',
-                    subtitle: 'Dice, snakes, ladders, wins',
+                    title: l10n.soundEffects,
+                    subtitle: l10n.soundEffectsSub,
                     value: settings.sound,
                     onChanged: (v) {
                       notifier.setSound(v);
@@ -45,27 +48,27 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                   _Switch(
                     icon: Icons.music_note_rounded,
-                    title: 'Music',
-                    subtitle: 'Jungle groove in the background',
+                    title: l10n.music,
+                    subtitle: l10n.musicSub,
                     value: settings.music,
                     onChanged: notifier.setMusic,
                   ),
                   _Switch(
                     icon: Icons.record_voice_over_rounded,
-                    title: 'Announcer voice',
-                    subtitle: 'Reads cheers and big moments aloud',
+                    title: l10n.announcerVoice,
+                    subtitle: l10n.announcerVoiceSub,
                     value: settings.voice,
                     onChanged: notifier.setVoice,
                   ),
                   _Switch(
                     icon: Icons.vibration_rounded,
-                    title: 'Vibration',
-                    subtitle: 'Haptic feedback on moves',
+                    title: l10n.vibration,
+                    subtitle: l10n.vibrationSub,
                     value: settings.haptics,
                     onChanged: notifier.setHaptics,
                   ),
                   const SizedBox(height: 16),
-                  _Section('World'),
+                  _Section(l10n.world),
                   Wrap(
                     spacing: 10,
                     runSpacing: 10,
@@ -82,43 +85,68 @@ class SettingsScreen extends ConsumerWidget {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  _Section('Appearance'),
+                  _Section(l10n.appearance),
                   SegmentedButton<ThemeMode>(
-                    segments: const [
-                      ButtonSegment(value: ThemeMode.system, label: Text('System'), icon: Icon(Icons.brightness_auto_rounded)),
-                      ButtonSegment(value: ThemeMode.light, label: Text('Light'), icon: Icon(Icons.light_mode_rounded)),
-                      ButtonSegment(value: ThemeMode.dark, label: Text('Dark'), icon: Icon(Icons.dark_mode_rounded)),
+                    segments: [
+                      ButtonSegment(value: ThemeMode.system, label: Text(l10n.system), icon: const Icon(Icons.brightness_auto_rounded)),
+                      ButtonSegment(value: ThemeMode.light, label: Text(l10n.light), icon: const Icon(Icons.light_mode_rounded)),
+                      ButtonSegment(value: ThemeMode.dark, label: Text(l10n.dark), icon: const Icon(Icons.dark_mode_rounded)),
                     ],
                     selected: {settings.themeMode},
                     onSelectionChanged: (s) => notifier.setThemeMode(s.first),
                   ),
                   const SizedBox(height: 24),
-                  _Section('Help'),
+                  _Section(l10n.language),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final (code, label) in AppLanguages.all)
+                        ChoiceChip(
+                          key: ValueKey('lang-$code'),
+                          label: Text(code == 'system' ? l10n.system : label),
+                          selected: settings.languageCode == code,
+                          onSelected: (_) {
+                            audio.play(Sfx.click);
+                            notifier.setLanguage(code);
+                          },
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  _Section(l10n.help),
                   GlassCard(padding: EdgeInsets.zero,
                     child: Column(
                       children: [
                         ListTile(
                           leading: Icon(Icons.menu_book_rounded, color: context.accent),
-                          title: const Text('How to play', style: TextStyle(fontWeight: FontWeight.w700)),
+                          title: Text(l10n.howToPlay, style: const TextStyle(fontWeight: FontWeight.w700)),
                           trailing: const Icon(Icons.chevron_right_rounded),
                           onTap: () => Navigator.of(context).push(AppRoute(builder: (_) => const RulesScreen())),
                         ),
                         const Divider(height: 1),
                         ListTile(
                           leading: Icon(Icons.chat_bubble_rounded, color: context.accent),
-                          title: const Text('Cheer messages', style: TextStyle(fontWeight: FontWeight.w700)),
-                          subtitle: const Text('Edit the 10 quick messages'),
+                          title: Text(l10n.cheerMessages, style: const TextStyle(fontWeight: FontWeight.w700)),
+                          subtitle: Text(l10n.cheerMessagesSub),
                           trailing: const Icon(Icons.chevron_right_rounded),
                           onTap: () => Navigator.of(context).push(AppRoute(builder: (_) => const CheerEditorScreen())),
                         ),
                         const Divider(height: 1),
                         ListTile(
                           leading: Icon(Icons.replay_rounded, color: context.accent),
-                          title: const Text('Replay the intro', style: TextStyle(fontWeight: FontWeight.w700)),
+                          title: Text(l10n.replayIntro, style: const TextStyle(fontWeight: FontWeight.w700)),
                           trailing: const Icon(Icons.chevron_right_rounded),
                           onTap: () => Navigator.of(context).push(
                             AppRoute(builder: (_) => const OnboardingScreen(replay: true)),
                           ),
+                        ),
+                        const Divider(height: 1),
+                        ListTile(
+                          leading: Icon(Icons.privacy_tip_rounded, color: context.accent),
+                          title: Text(l10n.privacyPolicy, style: const TextStyle(fontWeight: FontWeight.w700)),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: () => Navigator.of(context).push(AppRoute(builder: (_) => const PrivacyScreen())),
                         ),
                       ],
                     ),
@@ -126,7 +154,7 @@ class SettingsScreen extends ConsumerWidget {
                   const SizedBox(height: 24),
                   Center(
                     child: Text(
-                      'Snakes & Ladders · Jungle Edition · v1.0.0',
+                      l10n.versionLine('1.1.0'),
                       style: theme.textTheme.bodySmall?.copyWith(color: theme.hintColor),
                     ),
                   ),

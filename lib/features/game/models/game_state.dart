@@ -48,6 +48,15 @@ enum GameEventType {
 
   /// A duel ended; `from` is the loser's cell, `to` their new cell.
   duel,
+
+  /// Landed on a mystery cell (shield / extra roll / boost / freeze).
+  mystery,
+
+  /// A shield absorbed a snake bite.
+  shieldUsed,
+
+  /// A frozen player skipped their turn.
+  frozenSkip,
   won,
 }
 

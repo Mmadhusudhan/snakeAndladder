@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../providers/app_providers.dart';
 import '../../../providers/game_providers.dart';
 import '../board/board_widget.dart';
+import '../../../core/l10n.dart';
 import '../../../core/spacing.dart';
 import '../../../providers/cheer_providers.dart';
 import '../components/cheer_bar.dart';
@@ -42,7 +43,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     final action = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Paused', textAlign: TextAlign.center),
+        title: Text(context.l10n.paused, textAlign: TextAlign.center),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -51,7 +52,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
               child: GlassButton.icon(
                 onPressed: () => Navigator.pop(context, 'resume'),
                 icon: const Icon(Icons.play_arrow_rounded),
-                label: const Text('Resume'),
+                label: Text(context.l10n.resume),
               ),
             ),
             const SizedBox(height: 10),
@@ -60,7 +61,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
               child: GlassButton.icon(primary: false, 
                 onPressed: () => Navigator.pop(context, 'restart'),
                 icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Restart'),
+                label: Text(context.l10n.restart),
               ),
             ),
             const SizedBox(height: 10),
@@ -69,7 +70,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
               child: GlassButton.icon(primary: false, 
                 onPressed: () => Navigator.pop(context, 'quit'),
                 icon: const Icon(Icons.home_rounded),
-                label: const Text('Quit to home'),
+                label: Text(context.l10n.quitToHome),
               ),
             ),
           ],
@@ -178,7 +179,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       child: Row(
         children: [
           IconButton(
-            tooltip: 'Pause',
+            tooltip: context.l10n.paused,
             onPressed: _showPause,
             icon: Icon(Icons.pause_circle_filled_rounded, color: context.accent, size: 30),
           ),
@@ -202,7 +203,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
             },
           ),
           IconButton(
-            tooltip: 'Restart',
+            tooltip: context.l10n.restart,
             onPressed: () {
               _resultShown = false;
               ref.read(gameControllerProvider.notifier).restart();
@@ -264,7 +265,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
         const SizedBox(height: Gap.xs),
         BoardWidget(
           size: boardSize,
-          board: setup.board,
+          board: controller.board,
           state: state,
           timings: controller.timings,
         ),
@@ -304,7 +305,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
           child: Center(
             child: BoardWidget(
               size: boardSize,
-              board: setup.board,
+              board: controller.board,
               state: state,
               timings: controller.timings,
             ),

@@ -59,7 +59,7 @@ class GameRules {
 
   /// Applies [roll] to a token on [from].
   MoveResolution resolve({required int from, required int roll}) {
-    assert(roll >= 1 && roll <= config.diceSides, 'roll out of range');
+    assert(roll >= 0 && roll <= config.diceSides, 'roll out of range');
     const finalCell = BoardConstants.finalCell;
 
     MoveResolution blocked() => MoveResolution(
@@ -72,6 +72,14 @@ class GameRules {
         );
 
     if (from >= finalCell) return blocked();
+    if (roll == 0) {
+      // Re-check the cell we already stand on (after a boost).
+      final tail = board.snakeTailAt(from);
+      if (tail != null) return MoveResolution(from: from, roll: 0, path: const [], landing: from, finalPosition: tail, outcome: MoveOutcome.snake);
+      final top = board.ladderTopAt(from);
+      if (top != null) return MoveResolution(from: from, roll: 0, path: const [], landing: from, finalPosition: top, outcome: top == finalCell ? MoveOutcome.win : MoveOutcome.ladder);
+      return MoveResolution(from: from, roll: 0, path: const [], landing: from, finalPosition: from, outcome: MoveOutcome.normal);
+    }
 
     if (config.needSixToStart &&
         from == BoardConstants.startCell &&

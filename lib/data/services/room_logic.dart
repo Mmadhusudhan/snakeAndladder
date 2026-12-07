@@ -1,4 +1,6 @@
 import '../../features/game/engine/game_rules.dart';
+import '../../features/game/models/board_config.dart';
+import '../../core/constants/board_constants.dart';
 import '../../features/game/models/game_rules_config.dart';
 import '../models/online_room.dart';
 
@@ -59,9 +61,13 @@ class RoomLogic {
     final seats = [
       for (final (i, s) in room.seats.indexed) OnlineSeat(seat: i, uid: s.uid, name: s.name, avatar: s.avatar, colorIndex: i),
     ];
+    final mystery = room.rules.mysteryCells ? BoardConfig.classic.withMysteryCells(seed: now.millisecondsSinceEpoch ~/ 1000).mysteryCells : const <int>[];
     return room.copyWith(
       status: RoomStatus.playing,
       seats: seats,
+      mysteryCells: mystery,
+      shields: const {},
+      frozen: const {},
       state: OnlineState(
         currentSeat: 0,
         positions: {for (final s in seats) s.seat: 0},
@@ -91,7 +97,7 @@ class RoomLogic {
     final auto = mine.seat != st.currentSeat;
     if (auto && now.millisecondsSinceEpoch < st.turnDeadlineMs) throw StateError('Not your turn');
 
-    final rules = GameRules(config: room.rules);
+    final rules = GameRules(config: room.rules, board: BoardConfig(snakes: BoardConfig.classic.snakes, ladders: BoardConfig.classic.ladders, mysteryCells: room.mysteryCells));
     final seat = st.currentSeat;
     final sixes = roll == rules.config.diceSides ? st.consecutiveSixes + 1 : 0;
     final positions = Map<int, int>.of(st.positions);
@@ -101,20 +107,62 @@ class RoomLogic {
     OnlineState next;
     var status = room.status;
     int? winnerSeat;
+    final shields = Set<int>.of(room.shields);
+    final frozen = Set<int>.of(room.frozen);
+    if (frozen.contains(seat)) {
+      // Frozen: this turn is skipped (the client engine does the same without consuming dice).
+      frozen.remove(seat);
+      move = OnlineMove(n: n, seat: seat, roll: 0, from: positions[seat]!, landing: positions[seat]!, to: positions[seat]!, outcome: 'blocked', frozenSkip: true, auto: auto);
+      next = OnlineState(currentSeat: nextActive(room, seat), positions: positions, lastRoll: st.lastRoll, turn: st.turn + 1, moveCount: n + 1, turnDeadlineMs: deadline);
+      return (room.copyWith(state: next, moves: [...room.moves, move], frozen: frozen), move);
+    }
     if (rules.forfeitsTurn(sixes)) {
       move = OnlineMove(n: n, seat: seat, roll: roll, from: positions[seat]!, landing: positions[seat]!, to: positions[seat]!, outcome: 'blocked', forfeit: true, auto: auto);
       next = OnlineState(currentSeat: nextActive(room, seat), positions: positions, lastRoll: roll, turn: st.turn + 1, moveCount: n + 1, turnDeadlineMs: deadline);
     } else {
-      final res = rules.resolve(from: positions[seat]!, roll: roll);
+      var res = rules.resolve(from: positions[seat]!, roll: roll);
+      var shieldUsed = false;
+      if (res.outcome == MoveOutcome.snake && shields.contains(seat)) {
+        shields.remove(seat);
+        shieldUsed = true;
+        res = MoveResolution(from: res.from, roll: roll, path: res.path, landing: res.landing, finalPosition: res.landing, outcome: MoveOutcome.normal);
+      }
       positions[seat] = res.finalPosition;
-      final extra = res.outcome != MoveOutcome.win && rules.grantsExtraTurn(roll);
+      var extra = res.outcome != MoveOutcome.win && rules.grantsExtraTurn(roll);
+      // Mystery cell (same order as GameEngine: after snakes/ladders, before duels).
+      String? mystery;
+      int? boostTo;
+      int? frozeSeat;
+      var finalCell = res.finalPosition;
+      if (room.rules.mysteryCells && res.outcome != MoveOutcome.win && rules.board.isMystery(finalCell)) {
+        final effect = BoardConfig.mysteryEffectFor(finalCell);
+        mystery = effect.name;
+        switch (effect) {
+          case MysteryEffect.shield:
+            shields.add(seat);
+          case MysteryEffect.extraRoll:
+            extra = true;
+          case MysteryEffect.boost:
+            final target = (finalCell + 5).clamp(0, BoardConstants.finalCell - 1);
+            final after = rules.resolve(from: target, roll: 0);
+            finalCell = after.finalPosition;
+            boostTo = finalCell;
+            positions[seat] = finalCell;
+          case MysteryEffect.freeze:
+            final victim = nextActive(room, seat);
+            if (victim != seat) {
+              frozen.add(victim);
+              frozeSeat = victim;
+            }
+        }
+      }
       // Duel if someone else already stands on the landing cell.
       int? duelDefender;
       final duelRolls = <int>[];
       int? duelLoser;
-      if (room.rules.duelOnSameCell && res.outcome != MoveOutcome.win && res.finalPosition > 0 && nextRoll != null) {
+      if (room.rules.duelOnSameCell && res.outcome != MoveOutcome.win && finalCell > 0 && nextRoll != null) {
         for (final s in room.seats) {
-          if (s.seat != seat && !s.forfeited && positions[s.seat] == res.finalPosition) {
+          if (s.seat != seat && !s.forfeited && positions[s.seat] == finalCell) {
             duelDefender = s.seat;
             break;
           }
@@ -132,8 +180,9 @@ class RoomLogic {
         }
       }
       move = OnlineMove(
-        n: n, seat: seat, roll: roll, from: res.from, landing: res.landing, to: res.finalPosition, outcome: res.outcome.name, extraTurn: extra, auto: auto,
+        n: n, seat: seat, roll: roll, from: res.from, landing: res.landing, to: finalCell, outcome: res.outcome.name, extraTurn: extra, auto: auto,
         duelDefender: duelDefender, duelRolls: duelRolls, duelLoser: duelLoser,
+        mystery: mystery, boostTo: boostTo, shieldUsed: shieldUsed, frozeSeat: frozeSeat,
       );
       if (res.outcome == MoveOutcome.win) {
         status = RoomStatus.finished;
@@ -151,7 +200,7 @@ class RoomLogic {
         );
       }
     }
-    return (room.copyWith(status: status, state: next, moves: [...room.moves, move], winnerSeat: winnerSeat), move);
+    return (room.copyWith(status: status, state: next, moves: [...room.moves, move], winnerSeat: winnerSeat, shields: shields, frozen: frozen), move);
   }
 
   static OnlineRoom leave(OnlineRoom room, {required String uid, required DateTime now}) {

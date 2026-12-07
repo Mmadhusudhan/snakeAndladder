@@ -9,6 +9,7 @@ class GameRulesConfig {
     this.diceSides = 6,
     this.turnSeconds = 30,
     this.duelOnSameCell = true,
+    this.mysteryCells = true,
   })  : assert(diceSides >= 2),
         assert(maxConsecutiveSixes >= 0),
         assert(turnSeconds >= 0);
@@ -36,6 +37,9 @@ class GameRulesConfig {
   /// the loser is sent back to the start.
   final bool duelOnSameCell;
 
+  /// Hidden surprise cells (shield, extra roll, rocket boost, freeze).
+  final bool mysteryCells;
+
   static const GameRulesConfig classic = GameRulesConfig();
 
   GameRulesConfig copyWith({
@@ -46,6 +50,7 @@ class GameRulesConfig {
     int? diceSides,
     int? turnSeconds,
     bool? duelOnSameCell,
+    bool? mysteryCells,
   }) {
     return GameRulesConfig(
       exactRollToWin: exactRollToWin ?? this.exactRollToWin,
@@ -55,6 +60,7 @@ class GameRulesConfig {
       diceSides: diceSides ?? this.diceSides,
       turnSeconds: turnSeconds ?? this.turnSeconds,
       duelOnSameCell: duelOnSameCell ?? this.duelOnSameCell,
+      mysteryCells: mysteryCells ?? this.mysteryCells,
     );
   }
 }

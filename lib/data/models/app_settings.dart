@@ -12,6 +12,7 @@ class AppSettings {
     this.boardThemeId = 'jungle',
     this.voice = true,
     this.cheers = CheerMessages.defaults,
+    this.languageCode = 'system',
     this.onboardingDone = false,
     this.loaded = false,
   });
@@ -29,6 +30,9 @@ class AppSettings {
 
   /// The ten quick cheer messages.
   final List<String> cheers;
+
+  /// 'system' or a supported locale code (en, hi, te, ta).
+  final String languageCode;
   final bool onboardingDone;
 
   /// False until the stored values have been read.
@@ -42,6 +46,7 @@ class AppSettings {
     String? boardThemeId,
     bool? voice,
     List<String>? cheers,
+    String? languageCode,
     bool? onboardingDone,
     bool? loaded,
   }) {
@@ -53,6 +58,7 @@ class AppSettings {
       boardThemeId: boardThemeId ?? this.boardThemeId,
       voice: voice ?? this.voice,
       cheers: cheers ?? this.cheers,
+      languageCode: languageCode ?? this.languageCode,
       onboardingDone: onboardingDone ?? this.onboardingDone,
       loaded: loaded ?? this.loaded,
     );
@@ -66,6 +72,7 @@ class AppSettings {
         'boardThemeId': boardThemeId,
         'voice': voice,
         'cheers': cheers,
+        'languageCode': languageCode,
         'onboardingDone': onboardingDone,
       };
 
@@ -80,6 +87,7 @@ class AppSettings {
         boardThemeId: (m['boardThemeId'] as String?) ?? 'jungle',
         voice: (m['voice'] as bool?) ?? true,
         cheers: m['cheers'] is List ? CheerMessages.normalize((m['cheers'] as List).map((e) => '$e').toList()) : CheerMessages.defaults,
+        languageCode: (m['languageCode'] as String?) ?? 'system',
         onboardingDone: (m['onboardingDone'] as bool?) ?? false,
         loaded: true,
       );

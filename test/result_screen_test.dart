@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:snakes_ladders/core/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snakes_ladders/features/game/models/game_state.dart';
 import 'package:snakes_ladders/features/game/models/player.dart';
@@ -24,6 +25,8 @@ void main() {
 
     ResultAction? result;
     await tester.pumpWidget(MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Builder(
         builder: (context) => Scaffold(
           body: ElevatedButton(

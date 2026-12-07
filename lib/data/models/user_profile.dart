@@ -97,6 +97,12 @@ class UserProfile {
     this.stats = const ProfileStats(),
     this.createdAt,
     this.lastSeenAt,
+    this.coins = 0,
+    this.dailyStreak = 0,
+    this.lastDailyClaim,
+    this.referralCode,
+    this.referredBy,
+    this.referralCount = 0,
   });
 
   final String uid;
@@ -107,11 +113,35 @@ class UserProfile {
   final DateTime? createdAt;
   final DateTime? lastSeenAt;
 
+  /// Soft currency from daily rewards and referrals.
+  final int coins;
+
+  /// Consecutive daily claims (1..7), 0 before the first claim.
+  final int dailyStreak;
+
+  /// Day key (UTC `YYYY-MM-DD`) of the last daily claim.
+  final String? lastDailyClaim;
+
+  /// This player's shareable code.
+  final String? referralCode;
+
+  /// Code of the friend who referred this player, once redeemed.
+  final String? referredBy;
+
+  /// How many friends redeemed this player's code.
+  final int referralCount;
+
   UserProfile copyWith({
     String? displayName,
     String? avatar,
     ProfileStats? stats,
     DateTime? lastSeenAt,
+    int? coins,
+    int? dailyStreak,
+    String? lastDailyClaim,
+    String? referralCode,
+    String? referredBy,
+    int? referralCount,
   }) {
     return UserProfile(
       uid: uid,
@@ -121,6 +151,12 @@ class UserProfile {
       stats: stats ?? this.stats,
       createdAt: createdAt,
       lastSeenAt: lastSeenAt ?? this.lastSeenAt,
+      coins: coins ?? this.coins,
+      dailyStreak: dailyStreak ?? this.dailyStreak,
+      lastDailyClaim: lastDailyClaim ?? this.lastDailyClaim,
+      referralCode: referralCode ?? this.referralCode,
+      referredBy: referredBy ?? this.referredBy,
+      referralCount: referralCount ?? this.referralCount,
     );
   }
 
@@ -131,6 +167,12 @@ class UserProfile {
         'stats': stats.toMap(),
         'createdAt': createdAt?.toUtc().toIso8601String(),
         'lastSeenAt': lastSeenAt?.toUtc().toIso8601String(),
+        'coins': coins,
+        'dailyStreak': dailyStreak,
+        'lastDailyClaim': lastDailyClaim,
+        'referralCode': referralCode,
+        'referredBy': referredBy,
+        'referralCount': referralCount,
       };
 
   factory UserProfile.fromMap(String uid, Map<String, dynamic> m) => UserProfile(
@@ -141,6 +183,12 @@ class UserProfile {
         stats: ProfileStats.fromMap(m['stats'] as Map<String, dynamic>?),
         createdAt: parseDate(m['createdAt']),
         lastSeenAt: parseDate(m['lastSeenAt']),
+        coins: (m['coins'] as num?)?.toInt() ?? 0,
+        dailyStreak: (m['dailyStreak'] as num?)?.toInt() ?? 0,
+        lastDailyClaim: m['lastDailyClaim'] as String?,
+        referralCode: m['referralCode'] as String?,
+        referredBy: m['referredBy'] as String?,
+        referralCount: (m['referralCount'] as num?)?.toInt() ?? 0,
       );
 
   /// Accepts ISO strings, millis, or objects with `toDate()` (Timestamp).

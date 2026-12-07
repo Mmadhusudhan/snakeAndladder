@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/l10n.dart';
 import '../../core/live_animations.dart';
 import '../../core/responsive.dart';
 import '../../core/services/audio_service.dart';
@@ -16,7 +17,9 @@ import '../../providers/settings_providers.dart';
 import '../game/components/player_token.dart';
 import '../leaderboard/leaderboard_screen.dart';
 import '../multiplayer/online_lobby_screen.dart';
+import '../../data/models/rewards.dart';
 import '../profile/profile_screen.dart';
+import '../rewards/daily_rewards_screen.dart';
 import '../settings/settings_screen.dart';
 import 'game_setup_screen.dart';
 import 'rules_dialog.dart';
@@ -43,6 +46,8 @@ class HomeScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final board = context.boardTheme;
     final profile = ref.watch(profileProvider).value;
+    final l10n = context.l10n;
+    final rewardReady = profile != null && Rewards.canClaim(profile.lastDailyClaim, DateTime.now());
     ref.listen(settingsProvider.select((s) => s.loaded), (_, loaded) {
       if (loaded) ref.read(audioServiceProvider).startMusic();
     });
@@ -70,7 +75,7 @@ class HomeScreen extends ConsumerWidget {
                         const SizedBox(height: 8),
                         const OutlinedTitle('SNAKES & LADDERS', fontSize: 36),
                         Text(
-                          '${board.name} Edition',
+                          l10n.editionOf(board.localizedName(l10n)),
                           style: theme.textTheme.titleMedium?.copyWith(
                             color: board.secondary,
                             letterSpacing: 2,
@@ -91,8 +96,8 @@ class HomeScreen extends ConsumerWidget {
                                 for (final b in [
                                   _ModeButton(
                                     icon: Icons.smart_toy_rounded,
-                                    title: 'Play vs Computer',
-                                    subtitle: 'You against up to 3 bots',
+                                    title: l10n.playVsComputer,
+                                    subtitle: l10n.playVsComputerSub,
                                     onTap: () => _open(
                                       context,
                                       ref,
@@ -101,8 +106,8 @@ class HomeScreen extends ConsumerWidget {
                                   ),
                                   _ModeButton(
                                     icon: Icons.groups_rounded,
-                                    title: 'Local Multiplayer',
-                                    subtitle: '2 - 4 players on one device',
+                                    title: l10n.localMultiplayer,
+                                    subtitle: l10n.localMultiplayerSub,
                                     onTap: () => _open(
                                       context,
                                       ref,
@@ -111,8 +116,8 @@ class HomeScreen extends ConsumerWidget {
                                   ),
                                   _ModeButton(
                                     icon: Icons.public_rounded,
-                                    title: 'Play Online',
-                                    subtitle: 'Quick match or private room with a code',
+                                    title: l10n.playOnline,
+                                    subtitle: l10n.playOnlineSub,
                                     onTap: () {
                                       _tap(ref);
                                       Navigator.of(context).push(
@@ -125,9 +130,8 @@ class HomeScreen extends ConsumerWidget {
                                   ),
                                   _ModeButton(
                                     icon: Icons.school_rounded,
-                                    title: 'Practice',
-                                    subtitle:
-                                        'Relaxed rules, no exact roll needed',
+                                    title: l10n.practice,
+                                    subtitle: l10n.practiceSub,
                                     onTap: () =>
                                         _open(context, ref, GameMode.practice),
                                   ),
@@ -145,7 +149,7 @@ class HomeScreen extends ConsumerWidget {
                             color: context.accent,
                           ),
                           label: Text(
-                            'How to play',
+                            l10n.howToPlay,
                             style: TextStyle(color: context.accent),
                           ),
                         ),
@@ -165,8 +169,9 @@ class HomeScreen extends ConsumerWidget {
                         alignment: Alignment.centerLeft,
                         child: _ProfileChip(
                           avatar: profile?.avatar ?? '🙂',
-                          name: profile?.displayName ?? 'Guest',
+                          name: profile?.displayName ?? l10n.guest,
                           rating: profile?.stats.rating,
+                          coins: profile?.coins ?? 0,
                           onTap: () => Navigator.of(context).push(
                             AppRoute(builder: (_) => const ProfileScreen()),
                           ),
@@ -174,7 +179,20 @@ class HomeScreen extends ConsumerWidget {
                       ),
                     ),
                     _RoundIcon(
-                      tooltip: 'Settings',
+                      key: const ValueKey('home-rewards'),
+                      tooltip: l10n.dailyRewards,
+                      icon: Icons.card_giftcard_rounded,
+                      badge: rewardReady,
+                      onTap: () {
+                        _tap(ref);
+                        Navigator.of(context).push(
+                          AppRoute(builder: (_) => const DailyRewardsScreen()),
+                        );
+                      },
+                    ),
+                    const SizedBox(width: 8),
+                    _RoundIcon(
+                      tooltip: l10n.settings,
                       icon: Icons.settings_rounded,
                       onTap: () {
                         _tap(ref);
@@ -185,7 +203,7 @@ class HomeScreen extends ConsumerWidget {
                     ),
                     const SizedBox(width: 8),
                     _RoundIcon(
-                      tooltip: 'Leaderboard',
+                      tooltip: l10n.leaderboard,
                       icon: Icons.emoji_events_rounded,
                       onTap: () => Navigator.of(context).push(
                         AppRoute(builder: (_) => const LeaderboardScreen()),
@@ -374,14 +392,19 @@ class ThemeSwitcher extends ConsumerWidget {
 
 class _RoundIcon extends StatelessWidget {
   const _RoundIcon({
+    super.key,
     required this.tooltip,
     required this.icon,
     required this.onTap,
+    this.badge = false,
   });
 
   final String tooltip;
   final IconData icon;
   final VoidCallback onTap;
+
+  /// Shows a small pulsing dot (e.g. a reward is waiting).
+  final bool badge;
 
   @override
   Widget build(BuildContext context) {
@@ -397,7 +420,26 @@ class _RoundIcon extends StatelessWidget {
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.all(10),
-            child: Icon(icon, color: context.accent, size: 26),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Icon(icon, color: context.accent, size: 26),
+                if (badge)
+                  Positioned(
+                    right: -3,
+                    top: -3,
+                    child: Container(
+                      width: 12,
+                      height: 12,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: const Color(0xFFFF5252),
+                        border: Border.all(color: Colors.white, width: 1.5),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -411,11 +453,13 @@ class _ProfileChip extends StatelessWidget {
     required this.name,
     required this.rating,
     required this.onTap,
+    this.coins = 0,
   });
 
   final String avatar;
   final String name;
   final int? rating;
+  final int coins;
   final VoidCallback onTap;
 
   @override
@@ -461,7 +505,7 @@ class _ProfileChip extends StatelessWidget {
                     ),
                     if (rating != null)
                       Text(
-                        '$rating pts',
+                        '$rating pts · 🪙 $coins',
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: theme.hintColor,
                         ),

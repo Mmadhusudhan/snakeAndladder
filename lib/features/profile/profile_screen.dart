@@ -1,12 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/l10n.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/models/user_profile.dart';
 import '../../providers/app_providers.dart';
 import '../authentication/login_screen.dart';
 import 'history_screen.dart';
+import '../rewards/daily_rewards_screen.dart';
+import '../rewards/referral_screen.dart';
 import '../../core/widgets/themed_background.dart';
 import '../../core/widgets/game_ui.dart';
 import '../../core/responsive.dart';
@@ -19,20 +22,21 @@ class ProfileScreen extends ConsumerWidget {
 
   Future<void> _rename(BuildContext context, WidgetRef ref, UserProfile profile) async {
     final controller = TextEditingController(text: profile.displayName);
+    final l10n = context.l10n;
     final name = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Your name'),
+        title: Text(l10n.yourName),
         content: TextField(
           controller: controller,
           autofocus: true,
           maxLength: 16,
-          decoration: const InputDecoration(hintText: 'Display name'),
+          decoration: InputDecoration(hintText: l10n.displayName),
           onSubmitted: (v) => Navigator.pop(context, v),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-          GlassButton(onPressed: () => Navigator.pop(context, controller.text), child: const Text('Save')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
+          GlassButton(onPressed: () => Navigator.pop(context, controller.text), child: Text(l10n.save)),
         ],
       ),
     );
@@ -46,9 +50,10 @@ class ProfileScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final user = ref.watch(authStateProvider).value;
     final profile = ref.watch(profileProvider).value;
+    final l10n = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('PROFILE')),
+      appBar: AppBar(title: Text(l10n.profile.toUpperCase())),
       extendBodyBehindAppBar: true,
       body: ThemedBackground(
         child: SafeArea(
@@ -92,20 +97,42 @@ class ProfileScreen extends ConsumerWidget {
                         Center(
                           child: Text(
                             user?.isOffline == true
-                                ? 'Offline guest'
+                                ? l10n.offlineGuest
                                 : profile.isGuest
-                                    ? 'Guest account'
-                                    : (user?.email ?? 'Signed in'),
+                                    ? l10n.guestAccount
+                                    : (user?.email ?? l10n.signedIn),
                             style: theme.textTheme.bodySmall?.copyWith(color: theme.hintColor),
                           ),
                         ),
                         const SizedBox(height: 24),
-                        _StatsGrid(stats: profile.stats),
+                        _StatsGrid(stats: profile.stats, coins: profile.coins),
                         const SizedBox(height: 20),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: GlassButton.icon(
+                                key: const ValueKey('profile-rewards'),
+                                onPressed: () => Navigator.of(context).push(AppRoute(builder: (_) => const DailyRewardsScreen())),
+                                icon: const Icon(Icons.card_giftcard_rounded),
+                                label: Text(l10n.dailyRewards),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: GlassButton.icon(
+                                key: const ValueKey('profile-referral'),
+                                onPressed: () => Navigator.of(context).push(AppRoute(builder: (_) => const ReferralScreen())),
+                                icon: const Icon(Icons.group_add_rounded),
+                                label: Text(l10n.referral),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
                         GlassButton.icon(primary: false, 
                           onPressed: () => Navigator.of(context).push(AppRoute(builder: (_) => const HistoryScreen())),
                           icon: const Icon(Icons.history_rounded),
-                          label: const Text('Game history'),
+                          label: Text(l10n.gameHistory),
                         ),
                         const SizedBox(height: 10),
                         if (profile.isGuest && ref.read(authServiceProvider).supportsGoogle)
@@ -119,7 +146,7 @@ class ProfileScreen extends ConsumerWidget {
                               }
                             },
                             icon: const Icon(Icons.link_rounded),
-                            label: const Text('LINK GOOGLE ACCOUNT'),
+                            label: Text(l10n.linkGoogle.toUpperCase()),
                           ),
                         const SizedBox(height: 10),
                         TextButton.icon(
@@ -132,7 +159,7 @@ class ProfileScreen extends ConsumerWidget {
                             );
                           },
                           icon: const Icon(Icons.logout_rounded, color: AppColors.sunset),
-                          label: const Text('Sign out', style: TextStyle(color: AppColors.sunset)),
+                          label: Text(l10n.signOut, style: const TextStyle(color: AppColors.sunset)),
                         ),
                       ],
                     ),
@@ -145,24 +172,27 @@ class ProfileScreen extends ConsumerWidget {
 }
 
 class _StatsGrid extends StatelessWidget {
-  const _StatsGrid({required this.stats});
+  const _StatsGrid({required this.stats, this.coins = 0});
 
   final ProfileStats stats;
+  final int coins;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final items = [
-      ('Games', '${stats.games}'),
-      ('Wins', '${stats.wins}'),
-      ('Win rate', '${(stats.winRate * 100).round()}%'),
-      ('Rating', '${stats.rating}'),
-      ('Streak', '${stats.winStreak}'),
-      ('Best win', stats.bestWinTurns == null ? '—' : '${stats.bestWinTurns} turns'),
-      ('Ladders', '${stats.ladders}'),
-      ('Snakes', '${stats.snakes}'),
+      (l10n.games, '${stats.games}'),
+      (l10n.winsLabel, '${stats.wins}'),
+      (l10n.winRate, '${(stats.winRate * 100).round()}%'),
+      (l10n.rating, '${stats.rating}'),
+      (l10n.streak, '${stats.winStreak}'),
+      (l10n.bestWin, stats.bestWinTurns == null ? '—' : l10n.turnsN(stats.bestWinTurns!)),
+      (l10n.ladders, '${stats.ladders}'),
+      (l10n.snakes, '${stats.snakes}'),
+      (l10n.coins, '🪙 $coins'),
     ];
     return GridView.count(
-      crossAxisCount: 4,
+      crossAxisCount: 3,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       mainAxisSpacing: 8,

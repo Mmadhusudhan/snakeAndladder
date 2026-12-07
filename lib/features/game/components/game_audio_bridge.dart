@@ -39,6 +39,12 @@ class GameAudioMapper {
           out.add(Sfx.dice);
         case GameEventType.duel:
           out.add(Sfx.win);
+        case GameEventType.mystery:
+          out.add(Sfx.six);
+        case GameEventType.shieldUsed:
+          out.add(Sfx.ladder);
+        case GameEventType.frozenSkip:
+          out.add(Sfx.blocked);
         default:
           break;
       }
@@ -52,6 +58,9 @@ class GameAudioMapper {
     return out;
   }
 }
+
+/// Strips emoji so text-to-speech reads only the words.
+String _plain(String text) => text.replaceAll(RegExp(r"[^\w\s!?,.']"), '').trim();
 
 /// What the announcer says for a transition, or null for silence.
 String? announcementFor(GameState? prev, GameState next) {
@@ -75,6 +84,10 @@ String? announcementFor(GameState? prev, GameState next) {
       case GameEventType.duelRoll:
         if (e.message.contains('Duel!')) return 'Duel!';
         break;
+      case GameEventType.mystery:
+      case GameEventType.shieldUsed:
+      case GameEventType.frozenSkip:
+        return _plain(e.message);
       default:
         break;
     }

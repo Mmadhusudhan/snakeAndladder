@@ -58,6 +58,11 @@ class OnlineMove {
     this.duelDefender,
     this.duelRolls = const [],
     this.duelLoser,
+    this.mystery,
+    this.boostTo,
+    this.shieldUsed = false,
+    this.frozenSkip = false,
+    this.frozeSeat,
   });
 
   final int n;
@@ -85,6 +90,17 @@ class OnlineMove {
 
   bool get hasDuel => duelDefender != null;
 
+  /// Mystery effect name (shield | extraRoll | boost | freeze) if one fired.
+  final String? mystery;
+
+  /// Final cell after a rocket boost (and any snake/ladder it hit).
+  final int? boostTo;
+  final bool shieldUsed;
+
+  /// The player was frozen and this "move" is their skipped turn.
+  final bool frozenSkip;
+  final int? frozeSeat;
+
   factory OnlineMove.fromMap(Map<String, dynamic> m) => OnlineMove(
         n: _int(m['n']),
         seat: _int(m['seat']),
@@ -99,6 +115,11 @@ class OnlineMove {
         duelDefender: m['duelDefender'] == null ? null : _int(m['duelDefender']),
         duelRolls: [for (final r in (m['duelRolls'] as List? ?? const [])) _int(r)],
         duelLoser: m['duelLoser'] == null ? null : _int(m['duelLoser']),
+        mystery: m['mystery'] as String?,
+        boostTo: m['boostTo'] == null ? null : _int(m['boostTo']),
+        shieldUsed: m['shieldUsed'] == true,
+        frozenSkip: m['frozenSkip'] == true,
+        frozeSeat: m['frozeSeat'] == null ? null : _int(m['frozeSeat']),
       );
 
   Map<String, dynamic> toMap() => {
@@ -107,6 +128,11 @@ class OnlineMove {
         if (duelDefender != null) 'duelDefender': duelDefender,
         if (duelRolls.isNotEmpty) 'duelRolls': duelRolls,
         if (duelLoser != null) 'duelLoser': duelLoser,
+        if (mystery != null) 'mystery': mystery,
+        if (boostTo != null) 'boostTo': boostTo,
+        if (shieldUsed) 'shieldUsed': true,
+        if (frozenSkip) 'frozenSkip': true,
+        if (frozeSeat != null) 'frozeSeat': frozeSeat,
       };
 }
 
@@ -180,6 +206,9 @@ class OnlineRoom {
     this.quick = false,
     this.winnerSeat,
     this.endedBy,
+    this.mysteryCells = const [],
+    this.shields = const {},
+    this.frozen = const {},
   });
 
   final String id;
@@ -196,6 +225,13 @@ class OnlineRoom {
   final bool quick;
   final int? winnerSeat;
   final String? endedBy;
+
+  /// Mystery cells for this room (chosen when the game starts).
+  final List<int> mysteryCells;
+
+  /// Seats holding a shield / frozen for their next turn.
+  final Set<int> shields;
+  final Set<int> frozen;
 
   bool get isOpen => status == RoomStatus.open;
   bool get isPlaying => status == RoomStatus.playing;
@@ -244,6 +280,7 @@ class OnlineRoom {
         needSixToStart: rulesMap['needSixToStart'] == true,
         maxConsecutiveSixes: _int(rulesMap['maxConsecutiveSixes'], 3),
         duelOnSameCell: rulesMap['duelOnSameCell'] == true,
+        mysteryCells: rulesMap['mysteryCells'] == true,
       ),
       seats: seats,
       state: m['state'] == null ? null : OnlineState.fromMap(asStringMap(m['state'])),
@@ -251,6 +288,9 @@ class OnlineRoom {
       quick: meta['quick'] == true,
       winnerSeat: meta['winnerSeat'] == null ? null : _int(meta['winnerSeat']),
       endedBy: meta['endedBy'] as String?,
+      mysteryCells: [for (final c in (meta['mysteryCells'] as List? ?? const [])) _int(c)],
+      shields: {for (final e in asStringMap(m['shields']).entries) if (e.value == true) _int(e.key)},
+      frozen: {for (final e in asStringMap(m['frozen']).entries) if (e.value == true) _int(e.key)},
     );
   }
 
@@ -270,8 +310,12 @@ class OnlineRoom {
             'maxConsecutiveSixes': rules.maxConsecutiveSixes,
             'diceSides': rules.diceSides,
             'duelOnSameCell': rules.duelOnSameCell,
+            'mysteryCells': rules.mysteryCells,
           },
+          'mysteryCells': mysteryCells,
         },
+        'shields': {for (final s in shields) '$s': true},
+        'frozen': {for (final s in frozen) '$s': true},
         'seats': {for (final s in seats) '${s.seat}': s.toMap()},
         // Membership index used by the Realtime Database rules.
         'members': {for (final s in seats) s.uid: true},
@@ -287,6 +331,9 @@ class OnlineRoom {
     List<OnlineMove>? moves,
     int? winnerSeat,
     String? endedBy,
+    List<int>? mysteryCells,
+    Set<int>? shields,
+    Set<int>? frozen,
   }) {
     return OnlineRoom(
       id: id,
@@ -301,6 +348,9 @@ class OnlineRoom {
       quick: quick,
       winnerSeat: winnerSeat ?? this.winnerSeat,
       endedBy: endedBy ?? this.endedBy,
+      mysteryCells: mysteryCells ?? this.mysteryCells,
+      shields: shields ?? this.shields,
+      frozen: frozen ?? this.frozen,
     );
   }
 }

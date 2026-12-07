@@ -164,10 +164,11 @@ class GameController extends Notifier<GameState> {
   @override
   GameState build() {
     final setup = ref.watch(gameSetupProvider);
+    final board = setup.rules.mysteryCells ? setup.board.withMysteryCells(seed: DateTime.now().millisecondsSinceEpoch ~/ 1000) : setup.board;
     _engine = GameEngine(
       players: setup.players,
       rulesConfig: setup.rules,
-      board: setup.board,
+      board: board,
     );
     _subscription = _engine.stream.listen((s) => state = s);
     ref.onDispose(() {
@@ -180,6 +181,9 @@ class GameController extends Notifier<GameState> {
   }
 
   EngineTimings get timings => _engine.timings;
+
+  /// The board actually in play (with this game's mystery cells).
+  BoardConfig get board => _engine.rules.board;
 
   Future<bool> rollDice() => _engine.rollDice();
   void pause() => _engine.pause();

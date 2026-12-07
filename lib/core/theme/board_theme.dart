@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/app_localizations.dart';
+
 /// Ambient effect drawn behind every screen.
 enum ParticleKind { leaves, snow, sand, rain, bubbles }
 
@@ -48,6 +50,15 @@ class BoardTheme {
 
   final String id;
   final String name;
+
+  /// World name in the user's language.
+  String localizedName(AppLocalizations l10n) => switch (id) {
+        'snow' => l10n.worldSnow,
+        'desert' => l10n.worldDesert,
+        'rain' => l10n.worldRain,
+        'water' => l10n.worldWater,
+        _ => l10n.worldJungle,
+      };
   final String emoji;
   final String tagline;
   final ParticleKind particle;

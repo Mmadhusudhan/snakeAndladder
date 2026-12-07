@@ -7,6 +7,7 @@ import '../../providers/app_providers.dart';
 import '../home/home_screen.dart';
 import '../../core/widgets/themed_background.dart';
 import '../../core/widgets/game_ui.dart';
+import '../../core/l10n.dart';
 import '../../core/responsive.dart';
 
 /// Google sign-in, guest sign-in, and an explicit offline mode when Firebase
@@ -39,6 +40,7 @@ class LoginScreen extends ConsumerWidget {
     final online = status?.available ?? false;
     final busy = ref.watch(authControllerProvider).isLoading;
     final controller = ref.read(authControllerProvider.notifier);
+    final l10n = context.l10n;
 
     return Scaffold(
       body: ThemedBackground(
@@ -52,15 +54,13 @@ class LoginScreen extends ConsumerWidget {
                     const Text('🐍🎲', style: TextStyle(fontSize: 64)),
                     const SizedBox(height: 8),
                     Text(
-                      'Welcome to the jungle',
+                      l10n.welcome,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.headlineSmall?.copyWith(color: context.accent, fontWeight: FontWeight.w900),
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      online
-                          ? 'Sign in to keep your stats and climb the leaderboard.'
-                          : 'Playing offline: stats stay on this device until Firebase is set up.',
+                      online ? l10n.signInHint : l10n.offlineHint,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyMedium?.copyWith(color: theme.hintColor),
                     ),
@@ -71,7 +71,7 @@ class LoginScreen extends ConsumerWidget {
                         child: GlassButton.icon(
                           onPressed: busy ? null : () => _go(context, ref, controller.signInWithGoogle),
                           icon: const Icon(Icons.login_rounded),
-                          label: const Text('CONTINUE WITH GOOGLE'),
+                          label: Text(l10n.continueWithGoogle.toUpperCase()),
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -81,7 +81,7 @@ class LoginScreen extends ConsumerWidget {
                       child: GlassButton.icon(primary: false, 
                         onPressed: busy ? null : () => _go(context, ref, controller.signInAsGuest),
                         icon: const Icon(Icons.person_outline_rounded),
-                        label: Text(online ? 'PLAY AS GUEST' : 'PLAY OFFLINE'),
+                        label: Text((online ? l10n.playAsGuest : l10n.playOffline).toUpperCase()),
                       ),
                     ),
                     if (busy) ...[

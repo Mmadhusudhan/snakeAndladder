@@ -68,6 +68,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
   Future<void> setVoice(bool v) => _update(state.copyWith(voice: v));
   Future<void> setCheers(List<String> cheers) => _update(state.copyWith(cheers: CheerMessages.normalize(cheers)));
   Future<void> resetCheers() => _update(state.copyWith(cheers: CheerMessages.defaults));
+  Future<void> setLanguage(String code) => _update(state.copyWith(languageCode: code));
   Future<void> completeOnboarding() => _update(state.copyWith(onboardingDone: true));
   Future<void> resetOnboarding() => _update(state.copyWith(onboardingDone: false));
 }

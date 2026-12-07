@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/app_providers.dart';
 import '../../providers/settings_providers.dart';
@@ -16,6 +17,9 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 
   /// Opened from settings: finishing just pops instead of routing.
   final bool replay;
+
+  static String _title(BuildContext c, int i) => switch (i) { 0 => c.l10n.ob1Title, 1 => c.l10n.ob2Title, _ => c.l10n.ob3Title };
+  static String _body(BuildContext c, int i) => switch (i) { 0 => c.l10n.ob1Body, 1 => c.l10n.ob2Body, _ => c.l10n.ob3Body };
 
   static const pages = [
     (emoji: '🎲', title: 'Roll & race', body: 'Tap the dice on your turn and race your token from 1 to 100. Roll a six and you go again!'),
@@ -64,7 +68,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 alignment: Alignment.topRight,
                 child: TextButton(
                   onPressed: _finish,
-                  child: Text('Skip', style: TextStyle(color: context.accent, fontWeight: FontWeight.w700)),
+                  child: Text(context.l10n.skip, style: TextStyle(color: context.accent, fontWeight: FontWeight.w700)),
                 ),
               ),
               Expanded(
@@ -99,9 +103,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                             ),
                           ),
                           const SizedBox(height: 32),
-                          Text(p.title, textAlign: TextAlign.center, style: theme.textTheme.headlineMedium?.copyWith(color: context.accent, fontWeight: FontWeight.w900)),
+                          Text(OnboardingScreen._title(context, i), textAlign: TextAlign.center, style: theme.textTheme.headlineMedium?.copyWith(color: context.accent, fontWeight: FontWeight.w900)),
                           const SizedBox(height: 12),
-                          Text(p.body, textAlign: TextAlign.center, style: theme.textTheme.titleMedium?.copyWith(height: 1.4)),
+                          Text(OnboardingScreen._body(context, i), textAlign: TextAlign.center, style: theme.textTheme.titleMedium?.copyWith(height: 1.4)),
                         ],
                       ),
                     );
@@ -132,7 +136,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     onPressed: last
                         ? _finish
                         : () => _controller.nextPage(duration: const Duration(milliseconds: 350), curve: Curves.easeOut),
-                    child: Text(last ? "LET'S PLAY" : 'NEXT'),
+                    child: Text((last ? context.l10n.letsPlay : context.l10n.next).toUpperCase()),
                   ),
                 ),
               ),

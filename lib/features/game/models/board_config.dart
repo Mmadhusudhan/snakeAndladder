@@ -1,14 +1,46 @@
 import '../../../core/constants/board_constants.dart';
 
+/// What a mystery cell does.
+enum MysteryEffect { shield, extraRoll, boost, freeze }
+
 /// Where the snakes and ladders live on the board.
 ///
 /// `snakes` maps head cell -> tail cell (head > tail).
 /// `ladders` maps bottom cell -> top cell (bottom < top).
 class BoardConfig {
-  const BoardConfig({required this.snakes, required this.ladders});
+  const BoardConfig({required this.snakes, required this.ladders, this.mysteryCells = const []});
 
   final Map<int, int> snakes;
   final Map<int, int> ladders;
+
+  /// Cells that hold a hidden surprise. Effect is decided by the cell
+  /// number so every client agrees: see [mysteryEffectFor].
+  final List<int> mysteryCells;
+
+  bool isMystery(int cell) => mysteryCells.contains(cell);
+
+  /// shield | extraRoll | boost | freeze
+  static MysteryEffect mysteryEffectFor(int cell) => MysteryEffect.values[cell % MysteryEffect.values.length];
+
+  /// Copies this board with [count] mystery cells placed on free cells
+  /// (never on snakes, ladders, 1 or 100), deterministic for [seed].
+  BoardConfig withMysteryCells({int count = 8, int seed = 1}) {
+    final free = <int>[];
+    for (var c = 2; c < 100; c++) {
+      if (!snakes.containsKey(c) && !snakes.containsValue(c) && !ladders.containsKey(c) && !ladders.containsValue(c)) free.add(c);
+    }
+    // Simple deterministic shuffle (LCG) so no dart:math import is needed here.
+    var x = seed * 2654435761 % 4294967296;
+    for (var i = free.length - 1; i > 0; i--) {
+      x = (x * 1103515245 + 12345) % 4294967296;
+      final j = x % (i + 1);
+      final t = free[i];
+      free[i] = free[j];
+      free[j] = t;
+    }
+    final picked = free.take(count).toList()..sort();
+    return BoardConfig(snakes: snakes, ladders: ladders, mysteryCells: picked);
+  }
 
   /// The classic layout: 10 snakes and 9 ladders.
   static const BoardConfig classic = BoardConfig(

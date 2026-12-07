@@ -116,6 +116,7 @@ class BoardLayout {
       );
       canvas.drawRRect(rrect, border);
       _decorateCell(canvas, rect, cs, rng);
+      if (board.isMystery(cell)) _paintMystery(canvas, rect, cs);
 
       final tp = TextPainter(
         text: TextSpan(text: '$cell', style: numberStyle),
@@ -125,6 +126,20 @@ class BoardLayout {
     }
 
     _paintFinishFlag(canvas, geometry.rectOf(BoardConstants.finalCell), cs);
+  }
+
+  /// Golden question-mark tile for a mystery cell.
+  void _paintMystery(Canvas canvas, Rect cell, double cs) {
+    final c = cell.center + Offset(cs * 0.12, cs * 0.14);
+    final r = cs * 0.2;
+    canvas.drawCircle(c, r + 2, Paint()..color = const Color(0x44000000)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3));
+    canvas.drawCircle(c, r, Paint()..shader = RadialGradient(colors: const [Color(0xFFFFE28A), Color(0xFFE09A1B)]).createShader(Rect.fromCircle(center: c, radius: r)));
+    canvas.drawCircle(c, r, Paint()..color = const Color(0xFF7A4B00)..style = PaintingStyle.stroke..strokeWidth = 1.5);
+    final tp = TextPainter(
+      text: TextSpan(text: '?', style: TextStyle(color: const Color(0xFF5C2E00), fontSize: r * 1.5, fontWeight: FontWeight.w900)),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(canvas, c - Offset(tp.width / 2, tp.height / 2));
   }
 
   /// Checkered finish flag on a pole, planted in cell 100.

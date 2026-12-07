@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_colors.dart';
 import '../models/game_state.dart';
 import '../../../core/widgets/game_ui.dart';
+import '../../../core/l10n.dart';
 import '../../../core/responsive.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -94,7 +95,7 @@ class _GameResultScreenState extends State<GameResultScreen>
                           const Text('🏆', style: TextStyle(fontSize: 64)),
                           const SizedBox(height: 6),
                           Text(
-                            winner == null ? 'Game over' : '${winner.name} wins!',
+                            winner == null ? context.l10n.gameOver : context.l10n.winsExcl(winner.name),
                             textAlign: TextAlign.center,
                             style: theme.textTheme.headlineMedium?.copyWith(
                               fontWeight: FontWeight.w900,
@@ -125,7 +126,7 @@ class _GameResultScreenState extends State<GameResultScreen>
                             child: GlassButton.icon(
                               onPressed: () => Navigator.pop(context, ResultAction.playAgain),
                               icon: const Icon(Icons.replay_rounded),
-                              label: const Text('PLAY AGAIN'),
+                              label: Text(context.l10n.playAgain.toUpperCase()),
                             ),
                           ),
                           const SizedBox(height: 10),
@@ -134,14 +135,14 @@ class _GameResultScreenState extends State<GameResultScreen>
                               Expanded(
                                 child: GlassButton(primary: false, 
                                   onPressed: () => Navigator.pop(context, ResultAction.changePlayers),
-                                  child: const Text('Players'),
+                                  child: Text(context.l10n.playersBtn),
                                 ),
                               ),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: GlassButton(primary: false, 
                                   onPressed: () => Navigator.pop(context, ResultAction.home),
-                                  child: const Text('Home'),
+                                  child: Text(context.l10n.home),
                                 ),
                               ),
                             ],

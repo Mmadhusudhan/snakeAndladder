@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/models/app_user.dart';
@@ -74,7 +77,13 @@ class AuthController extends Notifier<AsyncValue<void>> {
     try {
       final service = ref.read(authServiceProvider);
       final user = await action(service);
-      await ref.read(profileRepositoryProvider).ensureProfile(user);
+      final repo = ref.read(profileRepositoryProvider);
+      await repo.ensureProfile(user);
+      // Pay out any referral bonuses friends earned for us while we were away.
+      unawaited(repo.collectReferralBonuses(user.uid).catchError((Object e) {
+        debugPrint('collect referral bonuses: $e');
+        return 0;
+      }));
       state = const AsyncValue.data(null);
       return true;
     } on AuthException catch (e, st) {

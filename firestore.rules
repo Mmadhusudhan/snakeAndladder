@@ -46,6 +46,20 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Referral codes: anyone signed in can look one up; the owner creates
+    // theirs; a redeemer may add exactly one claim under it.
+    match /referral_codes/{code} {
+      allow read: if signedIn();
+      allow create: if isOwner(request.resource.data.uid);
+      allow update, delete: if false;
+      match /claims/{claimUid} {
+        allow read: if signedIn();
+        allow create: if isOwner(claimUid) && request.resource.data.by == claimUid && request.resource.data.collected == false;
+        allow update: if signedIn() && request.resource.data.collected == true;
+        allow delete: if false;
+      }
+    }
+
     // Leaderboards are read-only for clients; the backend (Admin SDK)
     // bypasses rules to write them.
     match /leaderboards/{period}/entries/{uid} {

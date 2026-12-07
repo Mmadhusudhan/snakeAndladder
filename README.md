@@ -171,6 +171,15 @@ waiting ──roll──▶ rolling ──▶ moving ──┬──▶ climbing
   zero the engine rolls for them (a `timeout` event the announcer calls out).
   Online games keep the server's 30-second clock and show it in the same
   widget.
+- **Duels**: landing on a cell where another player stands starts a dice
+  duel (`GamePhase.dueling`, `DuelState`): both roll, ties roll again, and
+  the loser is sent back to the start. The engine draws the duel dice from
+  the same `Dice`, so online moves carry `duelRolls` and replay exactly.
+- **Per-world board art**: ladders are bamboo (Jungle), ice with icicles
+  (Snow), knotted rope (Desert), riveted steel (Rain) or coral with shells
+  (Water); the frame is planks with corner leaves, cracked ice, sandstone
+  blocks, riveted steel or coral; cells mix three extra tints per world;
+  cell 100 flies a checkered finish flag.
 - Snakes are drawn as one smooth tapered body (thin neck, thick middle, slim
   tail) with a gradient, belly stripe, two rows of scale diamonds and a
   sculpted head with almond eyes, slit pupils, nostrils and a tongue.
@@ -241,6 +250,7 @@ it is.
 | Three sixes in a row forfeit the turn | on (3) |
 | Need a six to leave the start | off |
 | Turn countdown (seconds; 0 = off). When it ends the dice are rolled for the player | 30 |
+| Duel on the same cell: both roll, ties re-roll, loser goes back to start | on |
 | Dice sides | 6 |
 
 Board layout lives in `BoardConfig` (classic 10 snakes / 9 ladders) and is
@@ -506,10 +516,38 @@ See `backend/README.md`. Set `FIREBASE_PROJECT_ID`, `FIREBASE_DATABASE_URL`
 and `CORS_ORIGINS`; the Cloud Run service account needs Firestore and RTDB
 access (default compute service account is fine).
 
+### Store assets (Phase 10, Dec 2026)
+- `store/listing.md` holds the Play Store title, short/full description,
+  category and the privacy-policy URL.
+- `python3 tool/gen_store_assets.py` renders `store/feature_graphic.png`
+  (1024×500) and `store/icon_512.png`.
+- Screenshots: install the release APK, open each screen (home, setup, a
+  game in two worlds, online lobby, daily rewards) and take phone
+  screenshots; Play accepts them as-is (min 2, 16:9 or 9:16).
+- `./tool/make_keystore.sh` creates the upload keystore and
+  `android/key.properties`, then prints the SHA fingerprints to register in
+  Firebase before `python3 tool/sync_google_client.py`.
+
+### Languages, rewards, referrals, mystery cells (Phase 10)
+- Localisation: `lib/l10n/app_{en,hi,te,ta}.arb` → `flutter gen-l10n`
+  (runs automatically on build). Use `context.l10n.key`; add keys to all
+  four files. Settings → Language switches at runtime (`AppSettings.languageCode`).
+- Daily rewards: `Rewards.daily` ladder (10…100 coins over 7 days), streak
+  logic in `lib/data/models/rewards.dart`, claim via
+  `ProfileRepository.claimDailyReward` (Firestore transaction).
+- Referrals: 6-letter code derived from the uid, public lookup in
+  `referral_codes/{code}`, redeem writes a claim the owner collects on next
+  launch (`collectReferralBonuses`). Both sides get 50 coins.
+- Mystery cells: `BoardConfig.withMysteryCells`, effect by cell number
+  (`shield`, `extraRoll`, `boost`, `freeze`), engine `_mysteryIfAny`, and
+  the same rules in `RoomLogic.roll` so online replays match.
+
 ### Before submitting
 - Run the one-time Firebase setup (§5) and deploy Firestore + RTDB rules.
-- Fill in the contact line in `PRIVACY.md` and host it (Play/App Store need
-  a privacy policy URL; Firebase Hosting works: copy it into `web/`).
+- Privacy policy: in-app (Settings → Privacy policy) and hosted at
+  `web/privacy.html` → https://car-game-e403f.web.app/privacy.html. Replace
+  the support e-mail placeholder in `web/privacy.html` and `PRIVACY.md`
+  before publishing.
 - CI (`.github/workflows/ci.yml`) runs analyze, tests, the web build, the
   backend tests and a debug APK on every push.
 - Performance: the board's static layer is cached as a `Picture`, the board
